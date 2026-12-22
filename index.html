@@ -1,834 +1,1971 @@
-<!DOCTYPE html> 
-<html lang="en"> 
-<head> 
-<meta charset="UTF-8"> 
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"> 
-<title>Rubella Research Final Master Defense 2026</title> 
-<style> 
-:root { 
-  --primary: #0284c7; 
-  --secondary: #0d9488; 
-  --accent-pink: #e11d48; 
-  --accent-green: #059669; 
-  --accent-gold: #fbbf24;
-  --dark-bg: #f8fafc; 
-  --panel-bg: rgba(255, 255, 255, 0.95); 
-  --text-main: #0f172a; 
-  --text-muted: #334155; 
-} 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } 
-body, html { 
-  margin: 0; padding: 0; width: 100%; height: 100%; 
-  font-family: 'Segoe UI', Arial, sans-serif; 
-  background: linear-gradient(-45deg, #e0f2fe, #ccfbf1, #bae6fd, #99f6e4); 
-  background-size: 400% 400%; 
-  animation: gradientBG 20s ease infinite; 
-  overflow: hidden; 
-  color: var(--text-main); 
-} 
-@keyframes gradientBG { 
-  0%{background-position:0% 50%} 
-  50%{background-position:100% 50%} 
-  100%{background-position:0% 50%} 
-} 
-#top-bar { position:fixed; top:0; left:0; right:0; height:6px; background:rgba(0,0,0,0.05); z-index:500; } 
-#progress-bar { height:100%; background:linear-gradient(90deg,var(--secondary),var(--primary)); transition:width 0.4s ease; width: 0%; } 
-#slide-counter-wrap { 
-  position:fixed; top:12px; left:50%; transform:translateX(-50%); font-size:1.4rem; color:var(--text-main); 
-  font-weight:bold; z-index:400; background:rgba(255,255,255,0.95); padding:8px 35px; border-radius:30px; 
-  border:1px solid rgba(2, 132, 199, 0.3); backdrop-filter:blur(6px); pointer-events:none; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-} 
-
-#toolbar { position:fixed; top:10px; right:10px; z-index:400; display:flex; gap:8px; } 
-.tool-btn { 
-  background:rgba(255,255,255,0.7); border:1px solid rgba(2, 132, 199, 0.3); color:var(--primary); 
-  width:42px; height:42px; border-radius:50%; font-size:1.1rem; cursor:pointer; display:flex; 
-  align-items:center; justify-content:center; transition:all 0.2s; backdrop-filter:blur(6px); box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-} 
-.tool-btn:hover { background:var(--primary); color:white; transform:scale(1.1); } 
-#toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(2, 132, 199, 0.95); color:white; padding:10px 24px; border-radius:30px; font-size:1rem; font-weight:bold; z-index:600; opacity:0; pointer-events:none; transition:opacity 0.3s; white-space:nowrap; box-shadow: 0 5px 15px rgba(0,0,0,0.1); } 
-#toast.show { opacity:1; } 
-
-.slide { 
-  position:absolute; top:0; left:0; width:100%; height:100%; display:none; flex-direction:column; 
-  align-items:center; justify-content:center; padding:20px; padding-top:60px; padding-bottom:90px; 
-} 
-.slide.active { display:flex; opacity:1; transform:scale(1); pointer-events:auto; } 
-.content-box { 
-  background:var(--panel-bg); border:1px solid rgba(2, 132, 199, 0.2); border-radius:24px; width:95%; 
-  max-width:1300px; height:94%; padding:45px; box-shadow:0 20px 50px rgba(0,0,0,0.08); display:flex; 
-  flex-direction:column; overflow-y:auto; backdrop-filter:blur(10px); 
-} 
-
-h1 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); color:var(--primary); text-align:center; text-transform:uppercase; margin-bottom:15px; font-weight:800; line-height:1.2; } 
-h2 { font-size: clamp(2rem, 3.8vw, 3rem); color:var(--primary); border-bottom:4px solid var(--secondary); padding-bottom:12px; margin-bottom:25px; display:inline-block; font-weight:700; } 
-h3 { font-size: clamp(1.4rem, 2.5vw, 2rem); color:var(--text-main); margin-bottom:15px; font-weight:700; } 
-p { font-size: clamp(1.3rem, 2vw, 1.65rem); line-height:1.7; color:var(--text-muted); margin-bottom:15px; font-weight:500; } 
-ul { font-size: clamp(1.3rem, 2vw, 1.65rem); line-height:1.8; color:var(--text-muted); list-style:none; padding:0; margin:0; } 
-ul li { margin-bottom:12px; position:relative; padding-left:35px; font-weight:500; } 
-ul li::before { content:"🔹"; position:absolute; left:0; top:2px; font-size:1.2rem; } 
-
-.btn-interactive { 
-  background:linear-gradient(135deg,var(--primary),var(--secondary)); color:white; border:none; padding:14px 28px; 
-  font-size: clamp(1.1rem, 1.6vw, 1.3rem); font-weight:bold; border-radius:50px; cursor:pointer; transition:all 0.3s; 
-  display:inline-flex; align-items:center; justify-content:center; gap:10px; margin-top:15px; width:100%; box-shadow:0 10px 20px rgba(2, 132, 199, 0.2); 
-} 
-.btn-interactive:hover { box-shadow:0 15px 28px rgba(2, 132, 199, 0.35); transform:translateY(-2px); } 
-
-.btn-restart { 
-  background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; 
-  padding: 16px 38px; font-size: 1.4rem; font-weight: bold; border-radius: 60px; cursor: pointer; 
-  margin-top: 25px; transition: 0.3s; box-shadow: 0 10px 25px rgba(2, 132, 199, 0.3); display: inline-flex; align-items: center; gap: 10px;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rubella Virus Infection During Pregnancy — Graduation Defense 2026</title>
+<meta name="description" content="Interactive, evidence-based graduation research defense on Rubella virus infection during pregnancy and fetal outcomes in Baghdad (2025–2026), aligned with WHO, CDC, and ICTV data.">
+<meta property="og:title" content="Rubella Virus Infection During Pregnancy — Research Defense 2026">
+<meta property="og:description" content="Baghdad study (n = 75) on Rubella IgG/IgM serology, Congenital Rubella Syndrome, and recurrent miscarriage outcomes with interactive risk simulator and diagnostics.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230369a1'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%235eead4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #0369a1;
+  --primary-light: #e0f2fe;
+  --primary-dark: #075985;
+  --secondary: #0f766e;
+  --secondary-light: #ccfbf1;
+  --rose: #be123c;
+  --rose-light: #ffe4e6;
+  --emerald: #047857;
+  --emerald-light: #d1fae5;
+  --amber: #b45309;
+  --amber-light: #fef3c7;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #64748b;
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50: #f8fafc;
+  --surface: #ffffff;
+  --border: rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.14);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-ar: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
 }
-.btn-restart:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(2, 132, 199, 0.4); }
 
-.modal-overlay { 
-  position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.6); display:none; 
-  align-items:center; justify-content:center; z-index:1000; backdrop-filter:blur(6px); 
-} 
-.modal-overlay.active { display:flex; } 
-.modal-content { 
-  background:#ffffff; padding:40px; border-radius:24px; width:88%; max-width:800px; border:2px solid var(--primary); 
-  position:relative; box-shadow:0 20px 50px rgba(0,0,0,0.15); 
-} 
-.close-btn { position:absolute; top:12px; right:18px; font-size:2.5rem; color:var(--accent-pink); cursor:pointer; background:none; border:none; font-weight:bold; } 
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
-.nav-btn { 
-  position:fixed; bottom:20px; background:rgba(255,255,255,0.95); border:2px solid var(--primary); color:var(--primary); 
-  width:65px; height:62px; border-radius:50%; font-size:2rem; cursor:pointer; z-index:300; display:flex; 
-  align-items:center; justify-content:center; font-weight:bold; transition:all 0.25s; box-shadow:0 8px 16px rgba(0,0,0,0.1);
-} 
-.nav-btn:hover { background:var(--primary); color:white; transform:scale(1.1); } 
-#prev-btn { left:28px; } 
-#next-btn { right:28px; } 
-#dots-container { position:fixed; bottom:32px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:300; align-items:center; } 
-.dot { width:10px; height:10px; border-radius:50%; background:rgba(2, 132, 199, 0.2); cursor:pointer; transition:all 0.3s; border:1px solid rgba(2, 132, 199, 0.4); } 
-.dot.active { background:var(--primary); transform:scale(1.6); border-color:var(--primary); } 
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-body);
+  color: var(--slate-900);
+  background-color: #eef4f8;
+  background-image:
+    radial-gradient(at 10% 12%, rgba(3, 105, 161, 0.11) 0px, transparent 46%),
+    radial-gradient(at 90% 86%, rgba(15, 118, 110, 0.10) 0px, transparent 48%),
+    radial-gradient(at 52% 45%, rgba(255, 255, 255, 0.72) 0px, transparent 60%);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
 
-.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center; } 
-.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; } 
+button:focus-visible, input[type="range"]:focus-visible, a:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
 
-.medical-img-container { display: flex; justify-content: center; align-items: center; background: #f8fafc; border-radius: 16px; padding: 10px; border: 1px dashed #cbd5e1; margin-top: auto; width: 100%; height: auto; max-height: 250px; overflow: hidden; } 
-.medical-img { max-width: 100%; max-height: 230px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); border: 3px solid white; object-fit: contain; } 
+/* Progress Bar */
+#progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(15, 23, 42, 0.07);
+  z-index: 600;
+}
+#progress-fill {
+  height: 100%;
+  width: 4%;
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 0 2px 2px 0;
+}
 
-.chart-wrapper { width: 100%; height: 280px; display: flex; align-items: flex-end; justify-content: space-around; padding-bottom: 40px; margin-top: 20px; border-bottom: 2px solid #cbd5e1; position: relative; }
-.chart-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; width: 15%; position: relative; }
-.bar { width: 100%; background: var(--primary); border-radius: 8px 8px 0 0; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 8px rgba(0,0,0,0.1); position: relative; display: flex; justify-content: center; }
-.bar.peak { background: var(--accent-pink); }
-.bar:hover { filter: brightness(1.1); transform: scaleY(1.02); }
+/* Top Chrome */
+#chrome-header {
+  position: fixed;
+  top: 12px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 400;
+  pointer-events: none;
+  gap: 10px;
+}
+.header-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.pill {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--slate-900);
+  box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#section-indicator { color: var(--primary); }
+.dot-sep { width: 5px; height: 5px; border-radius: 50%; background: var(--secondary); }
+#timer-btn {
+  cursor: pointer;
+  color: var(--slate-700);
+  transition: all 0.2s ease;
+}
+#timer-btn:hover { border-color: var(--primary); color: var(--primary); }
+#timer-btn.running { background: #f0f9ff; border-color: rgba(3,105,161,0.35); color: var(--primary); }
+#timer-btn .rec-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--slate-300);
+}
+#timer-btn.running .rec-dot { background: var(--emerald); }
 
-.bar-value { position: absolute; top: -35px; background: #0f172a; color: white; padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 0.95rem; opacity: 0; pointer-events: none; transition: all 0.3s ease; white-space: nowrap; z-index: 10; }
-.bar-value::after { content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); border-width: 5px 5px 0; border-style: solid; border-color: #0f172a transparent transparent transparent; }
-.bar:hover .bar-value, .sub-bar:hover .bar-value { opacity: 1; top: -45px; }
+.tool-btn {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  color: var(--slate-700);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
+  padding: 0;
+}
+.tool-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.tool-btn.active-state {
+  background: var(--secondary);
+  color: #ffffff;
+  border-color: var(--secondary);
+}
+.tool-btn svg { width: 17px; height: 17px; stroke-width: 2; }
 
-.bar-label { position: absolute; bottom: -30px; font-weight: bold; color: var(--text-main); font-size: 1.1rem; text-align: center; width: 100%; }
-.grouped-bars { display: flex; gap: 8px; align-items: flex-end; width: 100%; height: 100%; justify-content: center; }
-.sub-bar { width: 45%; border-radius: 6px 6px 0 0; position: relative; display: flex; justify-content: center; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s; }
-.sub-bar.live { background: var(--secondary); }
-.sub-bar.misc { background: var(--accent-pink); }
-.sub-bar:hover { filter: brightness(1.1); }
+/* Stage & Slides */
+#deck { position: relative; width: 100%; height: 100%; }
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px 80px;
+}
+.slide.active { display: flex; }
+.slide.active .content-box { animation: slideEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes slideEnter {
+  from { opacity: 0; transform: translateY(12px) scale(0.993); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 
-.chart-legend { display: flex; justify-content: center; gap: 20px; margin-bottom: 10px; }
-.legend-item { display: flex; align-items: center; gap: 8px; font-weight: bold; color: var(--text-main); font-size: 1.1rem; }
-.legend-color { width: 16px; height: 16px; border-radius: 4px; }
-.pie-chart { width: 160px; height: 160px; border-radius: 50%; background: conic-gradient(var(--accent-pink) 0% 56.3%, var(--secondary) 56.3% 100%); box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
-.stat-box { background:rgba(2, 132, 199, 0.04); padding:22px; border-radius:16px; text-align:center; border:1px solid rgba(2, 132, 199, 0.15); display:flex; flex-direction:column; align-items:center;} 
-.title-badge { background:var(--primary); color:white; padding:6px 24px; border-radius:50px; font-weight:bold; display:inline-block; margin-bottom:18px; font-size:1.2rem; } 
+.content-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 1200px;
+  max-height: 100%;
+  min-height: min(520px, 80vh);
+  padding: 32px 44px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow-y: auto;
+  position: relative;
+}
+.content-box::-webkit-scrollbar { width: 6px; }
+.content-box::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 3px; }
 
-/* الرسوم الحركية التفاعلية */
-.droplet { fill: #0284c7; animation: fly 2s infinite linear; }
-@keyframes fly { 0% { transform: translateX(0) scale(1); opacity: 1; } 100% { transform: translateX(120px) scale(0.4); opacity: 0; } }
-.spike { stroke: #e11d48; stroke-width: 6; stroke-linecap: round; }
-.rna { fill: none; stroke: #0284c7; stroke-width: 4; stroke-dasharray: 10, 5; animation: rotateRNA 15s linear infinite; transform-origin: center;}
-@keyframes rotateRNA { 100% { transform: rotate(360deg); } }
-.virus-core { animation: pulseCore 4s ease-in-out infinite; transform-origin: center;}
-@keyframes pulseCore { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
-.eye-cataract { animation: cloud 3s infinite alternate ease-in-out; }
-@keyframes cloud { 0% { fill: rgba(226, 232, 240, 0.4); } 100% { fill: rgba(226, 232, 240, 0.95); } }
-.heart-beat { animation: heartbeat 1.5s infinite; transform-origin: center; }
-@keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } }
-.sound-wave { animation: broadcast 2s infinite linear; }
-@keyframes broadcast { 0% { opacity: 1; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(-15px) scale(1.5); } }
-.immune-shield-vit { animation: pulseVit 2.5s ease-in-out infinite alternate; transform-origin: center; }
-.molecule-bond-vit { stroke-dasharray: 8; animation: bondFlowVit 2s linear infinite; }
-@keyframes pulseVit { 0% { transform: scale(1); opacity: 0.85; } 100% { transform: scale(1.04); opacity: 1; } }
-@keyframes bondFlowVit { to { stroke-dashoffset: -16; } }
-</style> 
-</head> 
-<body> 
-<div id="top-bar"><div id="progress-bar"></div></div> 
-<div id="slide-counter-wrap"><span id="current-slide-num">1</span> / <span id="total-slides-num">24</span></div> 
+/* Typography */
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--secondary);
+  margin-bottom: 8px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4.1vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--slate-900);
+  margin: 0 0 12px;
+}
+h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--slate-900);
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--slate-200);
+  position: relative;
+}
+h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 68px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  border-radius: 2px;
+}
+.text-center h2::after { left: 50%; transform: translateX(-50%); }
+h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  font-weight: 700;
+  color: var(--slate-900);
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+p {
+  font-size: clamp(0.96rem, 1.25vw, 1.08rem);
+  line-height: 1.6;
+  color: var(--slate-700);
+  margin: 0 0 12px;
+}
+p:last-child { margin-bottom: 0; }
+.source-tag {
+  margin-top: 14px;
+  font-size: 0.78rem;
+  color: var(--slate-500);
+  font-weight: 500;
+}
+.source-tag a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.source-tag a:hover { text-decoration: underline; }
 
-<div id="toolbar"> 
-<button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen (F)">⛶</button> 
-<button class="tool-btn" onclick="printSlide()" title="Print / Save PDF">🖨</button> 
-<button class="tool-btn" onclick="sharePresentation()" title="Copy Link">🔗</button> 
-</div> 
-<div id="toast"></div> 
+ul.clean-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+ul.clean-list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: clamp(0.94rem, 1.2vw, 1.04rem);
+  line-height: 1.5;
+  color: var(--slate-700);
+}
+ul.clean-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.56em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+ul.clean-list.rose li::before { background: var(--rose); }
+ul.clean-list.teal li::before { background: var(--secondary); }
+ul.clean-list.emerald li::before { background: var(--emerald); }
 
-<button class="nav-btn" id="prev-btn" onclick="prevSlide()">❮</button> 
-<button class="nav-btn" id="next-btn" onclick="nextSlide()">❯</button> 
-<div id="dots-container"></div> 
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: center; }
+.grid-2.align-stretch { align-items: stretch; }
+.grid-2.ratio-60-40 { grid-template-columns: 1.25fr 0.95fr; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.text-center { text-align: center; }
 
-<div id="presentation-container"> 
+/* Panels & Metrics */
+.panel {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.panel-primary { background: #f0f9ff; border-color: #bae6fd; }
+.panel-teal { background: #f0fdfa; border-color: #99f6e4; }
+.panel-rose { background: #fff1f2; border-color: #fecdd3; }
+.panel-emerald { background: #ecfdf5; border-color: #a7f3d0; }
+.panel-amber { background: #fffbeb; border-color: #fde68a; }
 
-<div class="slide active"> 
-<div class="content-box" style="justify-content:center;text-align:center;border:2px solid var(--primary);"> 
-<div class="title-badge">Graduation Research 2026</div> 
-<h1>Rubella Virus Infection<br>During Pregnancy and Its Impact on Fetal Outcome</h1> 
-<p style="font-size:1.6rem;color:var(--primary);font-weight:bold;margin-top:15px;">Impact on Fetal Outcome: A Study in Baghdad</p> 
-<div style="margin-top:25px;display:grid;grid-template-columns:1fr 1fr;gap:36px;background:rgba(2, 132, 199, 0.05);padding:30px;border-radius:20px;border:1px solid rgba(2, 132, 199, 0.1);"> 
-<div style="text-align:right;border-right:2px solid var(--primary);padding-right:26px;"> 
-<h3 style="color:var(--primary); font-size:1.5rem;">Researchers:</h3> 
-<p style="font-size:1.2rem;line-height:1.6;color:var(--text-muted);">Hawraa Jabar, Tabark Saleh, Aya Ayad,<br>Ali Rahman, Saja Zuhair, Zahra Salem,<br>Hussein Saad, Radwan Mohamed,<br>Heba Salam, Muntadher Ali</p> 
-</div> 
-<div style="text-align:left;padding-left:26px;"> 
-<h3 style="color:var(--primary); font-size:1.5rem;">Supervisor:</h3> 
-<p style="font-size:1.4rem;font-weight:bold;color:var(--text-main);">Assist. Lec. Ayat Abbas Mohammed</p> 
-<p style="font-size:1.2rem;margin-top:14px;font-style:italic;color:var(--text-muted);">OSOL AL-DEEN University<br>College of Health and Medical Technologies</p> 
-</div> 
-</div> 
-</div> 
-</div> 
+.metric-card {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.metric-card.center { align-items: center; text-align: center; }
+.metric-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.7vw, 2.25rem);
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.metric-value.rose { color: var(--rose); }
+.metric-value.teal { color: var(--secondary); }
+.metric-value.emerald { color: var(--emerald); }
+.metric-value.amber { color: var(--amber); }
+.metric-label { font-size: 0.9rem; font-weight: 700; color: var(--slate-700); }
+.metric-sub { font-size: 0.8rem; color: var(--slate-500); line-height: 1.35; }
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Introduction: What is Rubella?</h2> 
-<div class="grid-2"> 
-<div> 
-<p>Rubella (German Measles) is a contagious respiratory infection. It typically presents as a mild, self-limiting disease in children and adults, characterized by a distinct maculopapular rash.</p> 
-<ul> 
-<li><strong>Name Origin:</strong> From Latin meaning "Little Red".</li> 
-<li><strong>Transmission:</strong> Airborne respiratory droplets.</li> 
-<li><strong>Incubation:</strong> 14 to 21 days before symptoms appear.</li> 
-</ul> 
-<div class="medical-img-container">
-    <img src="Rash.jpg" alt="Rubella Rash Clinical View 1" class="medical-img">
-</div>
-</div> 
-<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; background: #f1f5f9; border-radius:16px; padding:20px; border: 1px solid #e2e8f0; box-shadow:0 8px 20px rgba(0,0,0,0.05); height: 100%;"> 
-<svg width="100%" height="200" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
-  <path d="M 50 180 C 50 100, 150 100, 150 180" fill="#cbd5e1"/>
-  <circle cx="100" cy="70" r="40" fill="#94a3b8"/>
-  <path d="M 125 70 Q 140 70, 135 85" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>
-  <g transform="translate(140, 70)">
-    <circle cx="0" cy="0" r="6" class="droplet" style="animation-delay: 0s;"/>
-    <circle cx="10" cy="-20" r="4" class="droplet" style="animation-delay: 0.5s;"/>
-    <circle cx="20" cy="15" r="5" class="droplet" style="animation-delay: 1s;"/>
-  </g>
-  <path d="M 250 180 C 250 100, 350 100, 350 180" fill="#0d9488"/>
-  <circle cx="300" cy="70" r="40" fill="#0d9488"/>
-</svg>
-<p style="color:var(--accent-pink);font-weight:bold;font-size:1.5rem;text-align:center; margin-top:10px;">Mild for the mother, devastating for the fetus.</p> 
-</div> 
-</div> 
-</div> 
-</div> 
+.step-num {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: var(--primary-light); color: var(--primary);
+  font-family: var(--font-display); font-weight: 800; font-size: 0.9rem;
+  display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;
+}
+.step-num.rose { background: var(--rose-light); color: var(--rose); }
+.step-num.teal { background: var(--secondary-light); color: var(--secondary); }
+.step-num.emerald { background: var(--emerald-light); color: var(--emerald); }
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Morphology & Structure</h2> 
-<div class="grid-2"> 
-<div> 
-<ul> 
-<li><strong>Shape:</strong> Spherical to pleomorphic (50–70 nm).</li> 
-<li><strong>Genome:</strong> Single-stranded, positive-sense RNA [(+)ssRNA].</li> 
-<li><strong>Envelope:</strong> Host-derived lipid bilayer containing viral spikes.</li> 
-</ul> 
-<div class="medical-img-container" style="max-height: 120px; margin-top: 15px;">
-    <img src="virus_morphology.jpg" alt="Electron Micrograph of Rubella Virus" class="medical-img" style="max-height: 100px;">
-</div>
-<button class="btn-interactive" onclick="openModal('modal-structure')" style="margin-top: 15px;">🧬 View Glycoproteins Details</button> 
-</div> 
-<div style="display:flex; justify-content:center; align-items:center; background: white; border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; padding:20px;"> 
-<svg width="100%" height="240" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-  <g transform="translate(150, 150)">
-    <line x1="0" y1="-85" x2="0" y2="-115" class="spike"/>
-    <line x1="60" y1="-60" x2="81" y2="-81" class="spike"/>
-    <line x1="85" y1="0" x2="115" y2="0" class="spike"/>
-    <line x1="0" y1="85" x2="0" y2="115" class="spike"/>
-    <line x1="-85" y1="0" x2="-115" y2="0" class="spike"/>
-    <line x1="32" y1="-78" x2="44" y2="-107" class="spike" stroke="#f43f5e"/>
-    <line x1="78" y1="-32" x2="107" y2="-44" class="spike" stroke="#f43f5e"/>
-  </g>
-  <circle cx="150" cy="150" r="90" fill="#ccfbf1" stroke="#0d9488" stroke-width="8" class="virus-core"/>
-  <path d="M 100 150 Q 130 100, 150 150 T 200 150" class="rna"/>
-  <path d="M 110 130 Q 150 190, 180 130" class="rna" style="animation-direction: reverse; stroke: #0d9488;"/>
-</svg>
-</div> 
-</div> 
-</div> 
-</div> 
+/* Title Meta */
+.title-meta-grid {
+  margin: 22px auto 0;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 22px 26px;
+  text-align: left;
+  width: 100%;
+  max-width: 960px;
+}
+.title-meta-col + .title-meta-col { border-left: 1px solid var(--slate-200); padding-left: 24px; }
+.researcher-list { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.researcher-chip {
+  background: var(--surface);
+  border: 1px solid var(--slate-200);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  color: var(--slate-700);
+  font-weight: 500;
+}
 
-<div class="slide"> 
-<div class="content-box" style="text-align:center;"> 
-<h2>Effect on Pregnancy: The Teratogenic Risk Zone</h2> 
-<div class="grid-2" style="width:100%; text-align: left; margin-top:5px;">
-  <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
-    <svg width="180" height="180" viewBox="0 0 200 200" style="margin: 0 auto;">
-      <circle cx="100" cy="100" r="85" fill="rgba(225, 29, 72, 0.06)" stroke="var(--accent-pink)" stroke-width="5" class="heart-beat"/>
-      <text x="100" y="105" text-anchor="middle" font-weight="900" font-size="38" fill="var(--accent-pink)">90%</text>
-      <text x="100" y="135" text-anchor="middle" font-weight="700" font-size="12" fill="var(--accent-pink)">Risk Zone</text>
-    </svg>
-    <p style="font-size:1.4rem;color:var(--text-main); margin-top:20px; line-height: 1.6; text-align: center;">If maternal infection occurs during the <strong style="color:var(--accent-pink);">first 10-12 weeks of gestation</strong>, the virus crosses the placental barrier unhindered.</p> 
-  </div>
-  <div class="medical-img-container" style="max-height: 250px; width: 100%;">
-      <img src="Rash2.jpg" alt="Rubella Rash Clinical View 2" class="medical-img" style="max-height: 230px;">
-  </div>
-</div>
-</div> 
-</div> 
+/* Media Frames */
+.media-card {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.media-frame {
+  width: 100%;
+  height: 220px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+  position: relative;
+}
+.media-frame.tall { height: 270px; }
+.media-frame.compact { height: 145px; }
+.media-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+.media-frame.contain img { object-fit: contain; background: #ffffff; }
+.media-frame:hover img { transform: scale(1.03); }
+.zoom-hint {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(15,23,42,0.74); color: #fff;
+  font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+  opacity: 0; transition: opacity 0.2s ease; pointer-events: none;
+}
+.media-frame:hover .zoom-hint { opacity: 1; }
+.media-caption { font-size: 0.8rem; color: var(--slate-600); font-weight: 500; text-align: center; line-height: 1.3; }
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Pathogenesis & Spread</h2> 
-<div class="grid-2" style="align-items:start;"> 
-<div> 
-<h3 style="color:var(--primary); font-size:1.6rem;">Maternal Infection</h3> 
-<ul> 
-<li>Virus enters respiratory tract.</li> 
-<li>Replicates in nasopharyngeal cells and regional lymph nodes.</li> 
-<li>Viremia occurs (5-7 days post-infection), spreading to internal organs and skin.</li> 
-</ul> 
-</div> 
-<div style="background:rgba(225, 29, 72, 0.05); border-radius:16px; padding:25px; border:1px solid rgba(225, 29, 72, 0.2);"> 
-<h3 style="color:var(--accent-pink); font-size:1.6rem;">Fetal Infection</h3> 
-<ul> 
-<li>During viremia, virus infects the placenta (Placentitis).</li> 
-<li>Enters fetal circulation causing widespread cellular damage.</li> 
-<li>Inhibits cellular mitosis and induces apoptosis in developing fetal organs.</li> 
-</ul> 
-</div> 
-</div> 
-</div> 
-</div> 
+.svg-stage {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
 
-<div class="slide"> 
-<div class="content-box" style="text-align:center; justify-content: center;"> 
-<h2 style="font-size:2.8rem;">Congenital Rubella Syndrome (CRS)</h2> 
-<p style="font-size:1.7rem; max-width:900px; margin: 20px auto; color:var(--text-main); line-height: 1.8;">When the virus infects the developing fetus, it results in a specific group of severe birth defects known as the <strong>Classic Teratogenic Triad</strong>.</p> 
-<p style="font-size:1.5rem; color:var(--accent-pink); font-weight:bold;">Let's explore these major conditions visually ⬇</p> 
-</div> 
-</div> 
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--font-body); font-size: 0.92rem; font-weight: 600;
+  padding: 10px 20px; border-radius: 999px; border: 1px solid transparent;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(3,105,161,0.22); }
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.btn-outline { background: var(--surface); color: var(--primary); border-color: rgba(3,105,161,0.35); }
+.btn-outline:hover { background: var(--primary-light); }
 
-<div class="slide"> 
-<div class="content-box" style="justify-content:center; align-items:center; text-align:center;"> 
-<h2 style="color:var(--primary);">1. Ocular Defects (Cataract)</h2> 
-<div class="grid-2" style="width: 100%;">
-  <div style="background:white; padding:20px; border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,0.05); border: 2px solid #e2e8f0; height: 180px; display: flex; justify-content: center; align-items: center;"> 
-      <svg width="220" height="140" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg"> 
-          <path d="M 10 75 Q 100 10, 190 75 Q 100 140, 10 75 Z" fill="#f8fafc" stroke="#0284c7" stroke-width="6"/> 
-          <circle cx="100" cy="75" r="35" fill="#0f172a"/> 
-          <circle cx="100" cy="75" r="30" class="eye-cataract"/> 
-          <path d="M 110 50 Q 145 20, 190 32" fill="none" stroke="#e11d48" stroke-width="3" stroke-dasharray="5,5"/> 
-          <text x="195" y="37" fill="#e11d48" font-weight="bold" font-size="15">Clouding</text> 
-      </svg> 
-  </div> 
-  <div class="medical-img-container" style="max-height: 180px;">
-      <img src="cataract.jpg" alt="Congenital Cataract CRS" class="medical-img" style="max-height: 160px;">
-  </div>
-</div>
-<p style="font-size:1.5rem; color:var(--text-main); font-weight:bold; margin-top:20px;"> 
-    Development of <span style="color:var(--accent-pink);">Cataracts</span> (clouding of the lens), Microphthalmia, and Congenital Glaucoma, often affecting both eyes. 
-</p> 
-</div> 
-</div> 
+/* Bottom Nav */
+#bottom-nav {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,0.94); border: 1px solid var(--border);
+  backdrop-filter: blur(12px); padding: 7px 10px; border-radius: 999px;
+  box-shadow: var(--shadow-md); z-index: 400; max-width: calc(100vw - 24px);
+}
+.nav-arrow {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--slate-200); background: var(--surface); color: var(--slate-900);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: all 0.2s ease; flex-shrink: 0;
+}
+.nav-arrow:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+.nav-arrow svg { width: 18px; height: 18px; }
+#dots { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+#dots::-webkit-scrollbar { display: none; }
+.dot {
+  width: 7px; height: 7px; border-radius: 999px;
+  background: var(--slate-300); border: none; padding: 0; cursor: pointer;
+  transition: all 0.25s ease; flex-shrink: 0;
+}
+.dot:hover { background: var(--primary); }
+.dot.active { width: 20px; background: var(--primary); }
 
-<div class="slide"> 
-<div class="content-box" style="justify-content:center; align-items:center; text-align:center;"> 
-<h2 style="color:var(--primary);">2. Auditory Defects (Deafness)</h2> 
-<div style="background:white; padding:25px; border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,0.1); border: 2px solid #e2e8f0; margin-bottom:20px; height: 170px; display: flex; justify-content: center; align-items: center;"> 
-    <svg width="180" height="130" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"> 
-        <path d="M 90 20 C 120 20, 140 40, 140 70 C 140 100, 120 130, 95 140 C 75 148, 60 130, 60 110 C 60 90, 80 90, 80 75 C 80 60, 65 60, 65 40 C 65 25, 75 20, 90 20 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="5" stroke-linejoin="round"/> 
-        <path d="M 105 45 C 125 50, 120 75, 105 85 C 95 90, 80 85, 80 75" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/> 
-        <path d="M 180 50 Q 150 75, 180 100" fill="none" stroke="#94a3b8" stroke-width="4" class="sound-wave"/> 
-        <path d="M 160 60 Q 140 75, 160 90" fill="none" stroke="#94a3b8" stroke-width="4" class="sound-wave" style="animation-delay: 0.5s;"/>
-        <line x1="135" y1="60" x2="165" y2="90" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/> 
-        <line x1="165" y1="60" x2="135" y2="90" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/> 
-    </svg> 
-</div> 
-<p style="font-size:1.6rem; color:var(--text-main); font-weight:bold;"> 
-    <span style="color:var(--accent-pink);">Sensorineural Hearing Loss</span> is the most common standalone defect, affecting up to 60% of infected infants. 
-</p> 
-</div> 
-</div> 
+/* Charts */
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-bottom: 10px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-size: 0.88rem; font-weight: 600; color: var(--slate-700); }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
+.chart-area {
+  width: 100%; height: 270px; display: flex; align-items: flex-end; justify-content: space-around;
+  padding: 44px 14px 44px; border-bottom: 2px solid var(--slate-300); position: relative;
+  background: linear-gradient(to top,
+    transparent 0%, transparent calc(25% - 1px), rgba(148,163,184,0.2) 25%, transparent calc(25% + 1px),
+    transparent calc(50% - 1px), rgba(148,163,184,0.2) 50%, transparent calc(50% + 1px),
+    transparent calc(75% - 1px), rgba(148,163,184,0.2) 75%, transparent calc(75% + 1px)
+  );
+}
+.chart-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; flex: 1; max-width: 140px; position: relative; }
+.bar-group { display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: 100%; height: 100%; }
+.bar {
+  width: 68%; max-width: 68px; border-radius: 8px 8px 0 0; background: var(--primary);
+  position: relative; display: flex; justify-content: center; height: 0;
+  transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+.bar.grouped { width: 44%; max-width: 54px; }
+.bar.peak, .bar.rose { background: var(--rose); }
+.bar.teal { background: var(--secondary); }
+.bar:hover { filter: brightness(1.08); }
+.slide.active .bar { height: var(--bar-h); }
+.bar-val {
+  position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%);
+  font-size: 0.84rem; font-weight: 700; color: var(--slate-900); white-space: nowrap; text-align: center; line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.bar-val .sub-pct { display: block; font-size: 0.74rem; font-weight: 600; color: var(--slate-500); }
+.bar.peak .bar-val { color: var(--rose); }
+.bar-label {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  font-size: 0.88rem; font-weight: 700; color: var(--slate-700); white-space: nowrap; text-align: center;
+}
+.bar-label.peak { color: var(--rose); }
+.bar-label small { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 
-<div class="slide"> 
-<div class="content-box" style="justify-content:center; align-items:center; text-align:center;"> 
-<h2 style="color:var(--primary);">3. Cardiac Defects & High Risk Windows</h2> 
-<div class="grid-2" style="width: 100%;">
-  <div style="background:white; padding:15px; border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,0.05); border: 2px solid #e2e8f0; height: 180px; display: flex; justify-content: center; align-items: center;"> 
-      <svg width="180" height="120" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" class="heart-beat"> 
-          <path d="M 100 140 C 100 140, 20 90, 20 50 C 20 20, 60 10, 100 40 C 140 10, 180 20, 180 50 C 180 90, 100 140, 100 140 Z" fill="#e11d48"/> 
-          <path d="M 100 40 Q 120 5, 140 0" fill="none" stroke="#0284c7" stroke-width="12" stroke-linecap="round"/> 
-          <path d="M 60 40 Q 80 5, 100 0" fill="none" stroke="#0d9488" stroke-width="12" stroke-linecap="round"/> 
-          <circle cx="120" cy="20" r="10" fill="#fbbf24" stroke="#0f172a" stroke-width="2" class="pulse-gold"/> 
-          <text x="135" y="25" fill="#0f172a" font-weight="bold" font-size="16">PDA</text> 
-      </svg> 
-  </div> 
-  <div class="medical-img-container" style="max-height: 180px;">
-      <img src="crs_baby.jpg" alt="CRS Affected Baby Microcephaly Study" class="medical-img" style="max-height: 160px;">
-  </div>
-</div>
-<p style="font-size:1.4rem; color:var(--text-main); font-weight:bold; margin-top:15px;"> 
-    Structural heart conditions, primarily <span style="color:var(--accent-pink);">Patent Ductus Arteriosus (PDA)</span>, coupled with microcephaly risks in the first trimester. 
-</p> 
-</div> 
-</div> 
+/* Donut */
+.donut-wrap { position: relative; width: 184px; height: 184px; margin: 0 auto; }
+.donut-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.donut-track { fill: none; stroke: var(--secondary); stroke-width: 26; }
+.donut-seg { fill: none; stroke: var(--rose); stroke-width: 26; stroke-dasharray: 0 503; transition: stroke-dasharray 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+.slide.active .donut-seg { stroke-dasharray: 283 503; }
+.donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.donut-pct { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; color: var(--rose); line-height: 1; }
+.donut-lbl { font-size: 0.74rem; font-weight: 600; color: var(--slate-500); margin-top: 4px; }
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Neurological & Late Manifestations</h2> 
-<div class="grid-2"> 
-<div> 
-<h3 style="color:var(--primary); font-size:1.6rem;">Neurological Impact</h3> 
-<ul> 
-<li>Microcephaly (abnormally small head).</li> 
-<li>Intellectual disability and developmental delays.</li> 
-<li><strong>Progressive Rubella Panencephalitis (PRP):</strong> A rare, fatal late-onset neurological deterioration.</li> 
-</ul> 
-</div> 
-<div style="background:rgba(225, 29, 72, 0.05);padding:26px;border-radius:20px;border:1px solid rgba(225, 29, 72, 0.2);"> 
-<h3 style="color:var(--accent-pink); font-size:1.6rem;">The Autism Link</h3> 
-<p>Studies (e.g., Stella Chess) found a significantly higher prevalence of autism spectrum behaviors in children born with CRS compared to the general population.</p> 
-</div> 
-</div> 
-</div> 
-</div> 
+/* Callout Bars */
+.insight-bar {
+  margin-top: 16px; padding: 12px 16px; border-radius: var(--radius-sm);
+  background: var(--primary-light); color: var(--primary-dark);
+  font-size: 0.92rem; font-weight: 600; line-height: 1.45;
+}
+.insight-bar.rose { background: var(--rose-light); color: #9f1239; }
+.insight-bar.emerald { background: var(--emerald-light); color: #065f46; }
+.insight-bar.amber { background: var(--amber-light); color: #92400e; }
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Relationship Between RuV & Vitamin A</h2> 
-<div class="grid-2" style="align-items:center; gap:30px;"> 
-<div> 
-<p>The liver is the principal organ responsible for Vitamin A homeostasis, storing approximately eighty percent of total body reserves, primarily within hepatic stellate cells.</p> 
-<ul> 
-<li>Rubella virus targets the respiratory system but significantly disrupts liver function, causing issues ranging from jaundice to rare hepatic failure.</li> 
-<li>This localized cellular destruction triggers an uncontrolled release of stored retinoids right into the blood.</li> 
-<li>This cascade induces a highly volatile state of <strong>Functional Hypervitaminosis A</strong>.</li> 
-</ul> 
-</div> 
-<div style="background:white; padding:20px; border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,0.05); border: 2px solid #e2e8f0; display:flex; flex-direction:column; align-items:center; height: 180px; justify-content: center;"> 
-    <div class="immune-shield-vit">
-      <svg width="180" height="130" viewBox="0 0 200 160">
-        <circle cx="100" cy="80" r="30" fill="var(--accent-gold)"/>
-        <text x="100" y="84" text-anchor="middle" font-weight="bold" font-size="12" fill="#92400e">Vit A</text>
-        <line x1="100" y1="50" x2="100" y2="20" stroke="#0284c7" stroke-width="3" class="molecule-bond-vit"/>
-        <line x1="130" y1="80" x2="160" y2="80" stroke="#0284c7" stroke-width="3" class="molecule-bond-vit"/>
-        <g class="immune-shield-vit" style="animation-delay: 0s;">
-          <circle cx="100" cy="20" r="12" fill="#0d9488"/>
-          <text x="100" y="23" text-anchor="middle" font-size="7" fill="white">T-Cell</text>
-        </g>
-        <g class="immune-shield-vit" style="animation-delay: 0.4s;">
-          <circle cx="160" cy="80" r="13" fill="#0284c7"/>
-          <text x="160" y="83" text-anchor="middle" font-size="6" fill="white">Barrier</text>
-        </g>
-      </svg>
+/* Interactive Gestational Risk Slider */
+.risk-slider-box {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.risk-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #be123c 0%, #e11d48 30%, #f59e0b 48%, #0f766e 68%, #0369a1 100%);
+  outline: none;
+  cursor: pointer;
+}
+.risk-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #ffffff; border: 3px solid var(--slate-900);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  cursor: grab;
+}
+.risk-range::-moz-range-thumb {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #ffffff; border: 3px solid var(--slate-900);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  cursor: grab;
+}
+.risk-ticks { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; color: var(--slate-500); }
+.risk-badge {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; width: fit-content;
+}
+.risk-badge.high { background: var(--rose-light); color: var(--rose); }
+.risk-badge.mod { background: var(--amber-light); color: var(--amber); }
+.risk-badge.low { background: var(--emerald-light); color: var(--emerald); }
+
+/* Timeline Bar (Incubation / Contagious) */
+.timeline-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tl-seg {
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.tl-seg strong { display: block; font-size: 0.94rem; margin-bottom: 2px; }
+
+/* References List */
+.ref-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ref-item {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+}
+.ref-item:hover { border-color: var(--primary); background: #f0f9ff; transform: translateY(-1px); }
+.ref-org { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+.ref-title { font-size: 0.92rem; font-weight: 700; color: var(--slate-900); line-height: 1.3; }
+.ref-note { font-size: 0.8rem; color: var(--slate-600); line-height: 1.35; }
+
+/* Presenter Notes Drawer (Arabic Coaching) */
+#notes-drawer {
+  position: fixed;
+  right: 20px;
+  bottom: 74px;
+  width: min(410px, calc(100vw - 32px));
+  max-height: 46vh;
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-lg);
+  z-index: 500;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+#notes-drawer.open { display: flex; }
+#notes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.14);
+  padding-bottom: 8px;
+}
+#notes-header span { font-size: 0.82rem; font-weight: 700; color: #5eead4; letter-spacing: 0.04em; text-transform: uppercase; }
+#notes-close { background: none; border: none; color: #cbd5e1; font-size: 1.25rem; cursor: pointer; line-height: 1; }
+#notes-body {
+  font-family: var(--font-ar);
+  direction: rtl;
+  text-align: right;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: #e2e8f0;
+}
+
+/* Modals */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,23,42,0.58); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000;
+}
+.modal-overlay.active { display: flex; }
+.modal-card {
+  background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 720px;
+  max-height: 88vh; overflow-y: auto; padding: 28px 30px; position: relative; box-shadow: var(--shadow-lg);
+  animation: slideEnter 0.22s ease both;
+}
+.modal-card.wide { max-width: 1020px; }
+.modal-close {
+  position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--slate-200); background: var(--slate-50); color: var(--slate-700);
+  font-size: 1.2rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.modal-close:hover { background: var(--rose-light); color: var(--rose); border-color: #fecdd3; }
+
+/* Cassette Simulator */
+.sim-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.sim-tab {
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--slate-300); background: var(--surface);
+  font-size: 0.85rem; font-weight: 600; color: var(--slate-700); cursor: pointer; transition: all 0.2s ease;
+}
+.sim-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.sim-tab.active[data-state="igm"] { background: var(--rose); border-color: var(--rose); }
+.sim-tab.active[data-state="igg"] { background: var(--emerald); border-color: var(--emerald); }
+.sim-tab.active[data-state="both"] { background: var(--amber); border-color: var(--amber); }
+.cassette-stage {
+  background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+  padding: 18px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: center;
+}
+.band-line { opacity: 0; transition: opacity 0.25s ease; }
+.band-line.visible { opacity: 1; }
+
+/* Overview Grid */
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin-top: 14px; }
+.overview-card {
+  background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-sm);
+  padding: 12px; text-align: left; cursor: pointer; transition: all 0.2s ease;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.overview-card:hover { border-color: var(--primary); background: #f0f9ff; transform: translateY(-1px); }
+.overview-card.active { border-color: var(--primary); background: var(--primary-light); }
+.overview-num { font-size: 0.72rem; font-weight: 700; color: var(--primary); }
+.overview-sec { font-size: 0.68rem; font-weight: 600; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.04em; }
+.overview-title { font-size: 0.86rem; font-weight: 700; color: var(--slate-900); line-height: 1.25; }
+
+/* Quiz */
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.quiz-opt {
+  text-align: left; padding: 12px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--slate-300); background: var(--slate-50);
+  font-size: 0.95rem; font-weight: 600; color: var(--slate-900); cursor: pointer; transition: all 0.2s ease;
+}
+.quiz-opt:hover { border-color: var(--primary); background: #f0f9ff; }
+.quiz-opt.correct { background: var(--emerald-light); border-color: var(--emerald); color: #065f46; }
+.quiz-opt.wrong { background: var(--rose-light); border-color: var(--rose); color: #9f1239; }
+
+#lightbox-img { max-width: 100%; max-height: 70vh; border-radius: var(--radius-sm); display: block; margin: 0 auto 12px; object-fit: contain; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%) translateY(8px);
+  background: var(--slate-900); color: #fff; padding: 8px 16px; border-radius: 999px;
+  font-size: 0.85rem; font-weight: 600; z-index: 1200; opacity: 0; pointer-events: none; transition: all 0.25s ease;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* SVG Animations */
+.droplet { fill: var(--primary); animation: fly 2.2s infinite ease-in; }
+@keyframes fly { 0% { transform: translateX(0) scale(1); opacity: 0.95; } 100% { transform: translateX(118px) scale(0.45); opacity: 0; } }
+.rna { fill: none; stroke: var(--primary); stroke-width: 4; stroke-dasharray: 9 5; animation: rotateRNA 18s linear infinite; transform-origin: 150px 150px; }
+@keyframes rotateRNA { to { transform: rotate(360deg); } }
+.virus-core { animation: pulseSoft 4s ease-in-out infinite; transform-origin: 150px 150px; }
+@keyframes pulseSoft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+.eye-cataract { animation: cloud 3.2s infinite alternate ease-in-out; }
+@keyframes cloud { 0% { fill: rgba(226,232,240,0.35); } 100% { fill: rgba(226,232,240,0.92); } }
+.heart-beat { animation: heartbeat 1.6s infinite; transform-origin: center; }
+@keyframes heartbeat { 0%, 100% { transform: scale(1); } 15%, 45% { transform: scale(1.07); } 30% { transform: scale(1); } }
+.sound-wave { animation: broadcast 2s infinite ease-out; transform-origin: center; }
+@keyframes broadcast { 0% { opacity: 0.95; transform: translateX(0); } 100% { opacity: 0.15; transform: translateX(-14px); } }
+.bond-flow { stroke-dasharray: 7 5; animation: dashMove 1.8s linear infinite; }
+@keyframes dashMove { to { stroke-dashoffset: -24; } }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .slide { padding: 58px 12px 78px; }
+  .content-box { padding: 24px 20px; min-height: auto; border-radius: 18px; }
+  .grid-2, .grid-2.ratio-60-40, .grid-3, .grid-4, .title-meta-grid, .cassette-stage, .ref-list, .timeline-grid {
+    grid-template-columns: 1fr; gap: 14px;
+  }
+  .title-meta-col + .title-meta-col { border-left: none; border-top: 1px solid var(--slate-200); padding-left: 0; padding-top: 14px; }
+  #section-indicator, #timer-btn { display: none; }
+  .chart-area { height: 240px; padding: 42px 4px 46px; }
+  .bar-val { font-size: 0.72rem; }
+  .bar-label { font-size: 0.76rem; }
+  .media-frame, .media-frame.tall { height: 190px; }
+}
+@media (max-width: 520px) {
+  #chrome-header { left: 10px; right: 10px; top: 8px; }
+  .tool-btn { width: 32px; height: 32px; }
+  #slide-counter { font-size: 0.78rem; padding: 5px 10px; }
+  #dots { max-width: 140px; }
+}
+
+/* Print / PDF */
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  html, body { overflow: visible !important; height: auto !important; background: #fff !important; }
+  #progress-track, #chrome-header, #bottom-nav, #toast, #notes-drawer, .modal-overlay, .zoom-hint { display: none !important; }
+  .slide { position: relative !important; display: flex !important; inset: auto !important; padding: 0 !important; page-break-after: always; break-after: page; min-height: 185mm; align-items: stretch; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .content-box { box-shadow: none !important; border: 1px solid #cbd5e1 !important; max-width: 100% !important; min-height: 180mm !important; overflow: visible !important; animation: none !important; }
+  .bar { height: var(--bar-h) !important; transition: none !important; }
+  .donut-seg { stroke-dasharray: 283 503 !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress-track" aria-hidden="true"><div id="progress-fill"></div></div>
+
+<header id="chrome-header">
+  <div class="header-group">
+    <div class="pill" id="section-indicator" aria-live="polite">
+      <span id="section-name">Overview</span>
+      <span class="dot-sep" aria-hidden="true"></span>
+      <span id="slide-short-title" style="color:var(--slate-600);font-weight:500;">Title</span>
     </div>
-    <p style="font-weight:bold; color:var(--secondary); margin-top:10px; font-size:0.95rem;">Supportive Retinoid Pathway Complex</p>
-</div> 
-</div> 
-</div> 
-</div> 
+    <button class="pill" id="timer-btn" onclick="toggleTimer()" title="Defense Timer (click to start/pause, double-click to reset)" aria-label="Toggle defense presentation timer">
+      <span class="rec-dot" aria-hidden="true"></span>
+      <span id="timer-display">00:00</span>
+    </button>
+  </div>
+  <div class="pill" id="slide-counter" aria-live="polite">
+    <span id="cur-num">1</span> / <span id="tot-num">24</span>
+  </div>
+  <div class="header-group">
+    <button class="tool-btn" id="btn-notes" onclick="toggleNotes()" title="Arabic Presenter Notes (N)" aria-label="Toggle presenter notes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+    </button>
+    <button class="tool-btn" onclick="openOverview()" title="Slide Overview (G)" aria-label="Open slide overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </button>
+    <button class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+    <button class="tool-btn" onclick="printDeck()" title="Print / Save PDF" aria-label="Print or save as PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    </button>
+    <button class="tool-btn" onclick="sharePresentation()" title="Copy Slide Link" aria-label="Copy link to current slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    </button>
+  </div>
+</header>
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Laboratory Diagnosis & Screening</h2> 
-<div class="grid-2"> 
-<div> 
-<h3 style="color:var(--primary); font-size:1.4rem;">Serological Rapid Cassette Testing</h3> 
-<p>In our laboratory workflow, Rubella-specific IgG and IgM antibodies were detected using a standardized Torch test cassette immunoassay:</p> 
-<ul> 
-<li><strong>Procedure:</strong> $10\ \mu\text{L}$ of patient serum is added to the sample well using a micropipette.</li> 
-<li><strong>Buffer Matrix:</strong> $70\ \mu\text{L}$ of specialized reagent buffer from the kit is introduced.</li> 
-<li><strong>Reaction Time:</strong> Left for exactly 15 minutes to allow proper lateral flow reaction.</li> 
-</ul> 
-<div class="medical-img-container" style="max-height: 110px; margin-top: 5px;">
-    <img src="lab_testing.jpg" alt="Laboratory ELISA Diagnostic Testing" class="medical-img" style="max-height: 100px;">
+<main id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide active" data-section="Overview" data-title="Title"
+    data-note="رحّب بلجنة المناقشة، وقدّم عنوان البحث باختصار: دراسة حول عدوى الحصبة الألمانية أثناء الحمل وتأثيرها على الجنين في محافظة بغداد (75 سيدة حامل، تشرين الأول 2025 – شباط 2026).">
+    <div class="content-box text-center">
+      <div class="eyebrow">Graduation Research Defense • 2026</div>
+      <h1>Rubella Virus Infection During Pregnancy<br>and Its Impact on Fetal Outcome</h1>
+      <p style="font-size:1.18rem;color:var(--primary);font-weight:600;margin-bottom:4px;">Clinical &amp; Serological Study in Baghdad Governorate</p>
+      <div class="title-meta-grid">
+        <div class="title-meta-col">
+          <h3 style="color:var(--primary);font-size:0.86rem;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Research Team</h3>
+          <div class="researcher-list">
+            <span class="researcher-chip">Hawraa Jabar</span>
+            <span class="researcher-chip">Tabark Saleh</span>
+            <span class="researcher-chip">Aya Ayad</span>
+            <span class="researcher-chip">Ali Rahman</span>
+            <span class="researcher-chip">Saja Zuhair</span>
+            <span class="researcher-chip">Zahra Salem</span>
+            <span class="researcher-chip">Hussein Saad</span>
+            <span class="researcher-chip">Radwan Mohamed</span>
+            <span class="researcher-chip">Heba Salam</span>
+            <span class="researcher-chip">Muntadher Ali</span>
+          </div>
+        </div>
+        <div class="title-meta-col">
+          <h3 style="color:var(--primary);font-size:0.86rem;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Supervisor</h3>
+          <p style="font-size:1.1rem;font-weight:700;color:var(--slate-900);margin-bottom:10px;">Assist. Lec. Ayat Abbas Mohammed</p>
+          <p style="font-size:0.9rem;color:var(--slate-600);margin:0;">OSOL AL-DEEN University<br>College of Health &amp; Medical Technologies</p>
+        </div>
+      </div>
+      <div style="margin-top:22px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="nextSlide()">Start Defense →</button>
+        <button class="btn btn-outline" onclick="openOverview()">24 Slides Overview</button>
+        <button class="btn btn-outline" onclick="toggleNotes()">ملاحظات الإلقاء (N)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: EXECUTIVE SUMMARY -->
+  <section class="slide" data-section="Overview" data-title="At a Glance"
+    data-note="هذه الشريحة تلخّص كل البحث بـ 10 ثوانٍ للجنة: خطورة الفيروس تصل إلى 90% بالثلث الأول، لا يوجد علاج نوعي، والوقاية بلقاح MMR (فعالية 97%) هي الحل. وفي عينتنا ببغداد (75 سيدة) وجدنا 56.3% إجهاض متكرر.">
+    <div class="content-box">
+      <div class="eyebrow">Executive Summary • Key Numbers</div>
+      <h2>The Study at a Glance</h2>
+      <div class="grid-4">
+        <div class="metric-card center panel-rose">
+          <div class="metric-value rose">90%</div>
+          <div class="metric-label">Early Fetal Risk</div>
+          <div class="metric-sub">Transmission if infected in first 10–12 weeks (WHO/CDC)</div>
+        </div>
+        <div class="metric-card center panel-emerald">
+          <div class="metric-value emerald">97%</div>
+          <div class="metric-label">MMR Protection</div>
+          <div class="metric-sub">Effectiveness against Rubella after 1 dose (CDC)</div>
+        </div>
+        <div class="metric-card center panel-primary">
+          <div class="metric-value">n = 75</div>
+          <div class="metric-label">Baghdad Cohort</div>
+          <div class="metric-sub">Pregnant women screened Oct 2025 – Feb 2026</div>
+        </div>
+        <div class="metric-card center panel-amber">
+          <div class="metric-value amber">56.3%</div>
+          <div class="metric-label">2+ Miscarriages</div>
+          <div class="metric-sub">Recurrent loss rate peaking at ages 22–27</div>
+        </div>
+      </div>
+      <div class="insight-bar" style="margin-top:20px;">
+        <strong>Core Message:</strong> Rubella is mild in mothers, has no specific antiviral cure, and is almost completely preventable—yet remains a major silent threat to early pregnancy without pre-marital screening.
+      </div>
+      <div class="source-tag">Global benchmarks: <a href="https://www.who.int/news-room/fact-sheets/detail/rubella" target="_blank" rel="noopener">WHO Fact Sheet (2026)</a> • <a href="https://www.cdc.gov/rubella/hcp/vaccine-considerations/index.html" target="_blank" rel="noopener">CDC Vaccine Guidance</a></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: INTRODUCTION -->
+  <section class="slide" data-section="Background" data-title="What is Rubella?"
+    data-note="وضّح أن الحصبة الألمانية عدوى تنفسية بالرذاذ، وخطورتها تكمن في أن 25–50% من الحالات تكون بدون أعراض! أي أن الأم قد لا تشعر بالمرض بينما ينتقل الفيروس للجنين.">
+    <div class="content-box">
+      <div class="eyebrow">Background</div>
+      <h2>Introduction: What is Rubella?</h2>
+      <div class="grid-2 ratio-60-40">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <ul class="clean-list">
+            <li><strong>Pathogen:</strong> Contagious airborne virus spread via respiratory droplets (humans are the only natural host).</li>
+            <li><strong>Silent Danger:</strong> <strong>25%–50%</strong> of infections are <em>asymptomatic</em> (CDC).</li>
+            <li><strong>Classic Sign:</strong> Mild maculopapular rash (1–3 days), low fever (&lt;39°C), and <strong>postauricular / neck lymphadenopathy</strong>.</li>
+            <li><strong>Adult Women:</strong> Often develop joint pain / arthritis lasting 3–10 days.</li>
+          </ul>
+          <div class="timeline-grid">
+            <div class="tl-seg" style="background:var(--primary);">
+              <strong>Incubation</strong>Avg 17 days (12–23 d)
+            </div>
+            <div class="tl-seg" style="background:var(--rose);">
+              <strong>Contagious Window</strong>7 d before → 7 d after rash
+            </div>
+            <div class="tl-seg" style="background:var(--secondary);">
+              <strong>CRS Shedding</strong>Infants shed ≥ 1 year
+            </div>
+          </div>
+          <div class="source-tag">Sources: <a href="https://www.who.int/news-room/fact-sheets/detail/rubella" target="_blank" rel="noopener">WHO (2026)</a> • <a href="https://www.cdc.gov/rubella/hcp/clinical-overview/index.html" target="_blank" rel="noopener">CDC Clinical Overview</a></div>
+        </div>
+        <div class="media-card">
+          <div class="media-frame tall" onclick="openLightbox('Rash.jpg', 'Clinical presentation of Rubella maculopapular rash.')">
+            <img src="Rash.jpg" alt="Rubella maculopapular rash">
+            <span class="zoom-hint">Zoom</span>
+          </div>
+          <div class="media-caption">Maculopapular rash (starts on face &amp; neck, spreads downward)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: MORPHOLOGY & TAXONOMY -->
+  <section class="slide" data-section="Background" data-title="Morphology & Taxonomy"
+    data-note="نقطة علمية قوية تحبها اللجان: تم إعادة تصنيف الفيروس عام 2018 من Togaviridae إلى عائلة Matonaviridae وجنس Rubivirus (نوع Rubivirus rubellae)، وله نمط مصلي واحد فقط (Single Serotype) لذلك اللقاح فعال جداً.">
+    <div class="content-box">
+      <div class="eyebrow">Virology • ICTV Classification</div>
+      <h2>Morphology &amp; Structure</h2>
+      <div class="grid-2 align-stretch">
+        <div style="display:flex;flex-direction:column;gap:12px;justify-content:center;">
+          <ul class="clean-list teal">
+            <li><strong>Taxonomy (ICTV):</strong> Family <em>Matonaviridae</em>, Genus <em>Rubivirus</em>, Species <em>Rubivirus rubellae</em> <small>(reclassified from <em>Togaviridae</em>)</small>.</li>
+            <li><strong>Particle:</strong> Spherical/pleomorphic, <strong>50–70 nm</strong>, enveloped lipid bilayer.</li>
+            <li><strong>Genome:</strong> ~<strong>9.7 kb (+)ssRNA</strong> encoding 3 structural (E1, E2, C) &amp; 2 nonstructural proteins.</li>
+            <li><strong>Single Serotype:</strong> Explains why vaccination produces durable lifelong immunity.</li>
+          </ul>
+          <div class="media-card" style="padding:8px;">
+            <div class="media-frame compact contain" onclick="openLightbox('virus_morphology.jpg', 'Transmission electron micrograph of Rubella virus virions.')">
+              <img src="virus_morphology.jpg" alt="Electron micrograph of Rubella virus">
+              <span class="zoom-hint">Zoom</span>
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-primary" onclick="openModal('modal-structure')">E1 &amp; E2 Glycoproteins →</button>
+          </div>
+        </div>
+        <div class="svg-stage">
+          <svg width="100%" height="260" viewBox="0 0 300 300" role="img" aria-label="Rubella virion structure diagram">
+            <g transform="translate(150, 150)" stroke="#be123c" stroke-width="6" stroke-linecap="round">
+              <line x1="0" y1="-88" x2="0" y2="-118"/>
+              <line x1="62" y1="-62" x2="83" y2="-83"/>
+              <line x1="88" y1="0" x2="118" y2="0"/>
+              <line x1="62" y1="62" x2="83" y2="83"/>
+              <line x1="0" y1="88" x2="0" y2="118"/>
+              <line x1="-62" y1="62" x2="-83" y2="83"/>
+              <line x1="-88" y1="0" x2="-118" y2="0"/>
+              <line x1="-62" y1="-62" x2="-83" y2="-83"/>
+              <line x1="34" y1="-81" x2="46" y2="-109" stroke="#e11d48"/>
+              <line x1="81" y1="-34" x2="109" y2="-46" stroke="#e11d48"/>
+              <line x1="-34" y1="81" x2="-46" y2="109" stroke="#e11d48"/>
+              <line x1="-81" y1="34" x2="-109" y2="46" stroke="#e11d48"/>
+            </g>
+            <circle cx="150" cy="150" r="88" fill="#ccfbf1" stroke="#0f766e" stroke-width="8" class="virus-core"/>
+            <circle cx="150" cy="150" r="64" fill="rgba(255,255,255,0.55)" stroke="#0369a1" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M 105 150 Q 130 105, 150 150 T 195 150" class="rna"/>
+            <path d="M 115 134 Q 150 188, 185 134" class="rna" style="animation-direction:reverse;stroke:#0f766e;"/>
+          </svg>
+          <div class="media-caption">Lipid envelope • E1/E2 spikes (red) • Capsid &amp; (+)ssRNA genome</div>
+          <div class="source-tag" style="margin-top:0;">Source: <a href="https://ictv.global/report/chapter/matonaviridae/matonaviridae" target="_blank" rel="noopener">ICTV Matonaviridae Report</a> • <a href="https://www.ncbi.nlm.nih.gov/books/NBK559040/" target="_blank" rel="noopener">NCBI StatPearls</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: INTERACTIVE TERATOGENIC RISK SLIDER -->
+  <section class="slide" data-section="Pregnancy Risk" data-title="Gestational Risk Zone"
+    data-note="جرّب سحب الشريط التفاعلي أمام اللجنة! من الأسبوع 1 إلى 10-12 الخطر يصل إلى 90% ويصيب القلب والعين والدماغ، وبعد الأسبوع 16 يقل تدريجياً ليقتصر غالباً على السمع أو يختفي بعد الأسبوع 20.">
+    <div class="content-box">
+      <div class="eyebrow">Interactive Explorer • Maternal–Fetal Risk</div>
+      <h2>Teratogenic Risk by Gestational Week</h2>
+      <div class="grid-2">
+        <div class="risk-slider-box">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-size:0.9rem;font-weight:700;color:var(--slate-700);">Gestational Age</span>
+            <span id="week-readout" style="font-family:var(--font-display);font-size:1.55rem;font-weight:800;color:var(--rose);">Week 8</span>
+          </div>
+          <input type="range" id="risk-slider" class="risk-range" min="1" max="36" value="8" aria-label="Select gestational week to inspect Rubella fetal risk">
+          <div class="risk-ticks">
+            <span>W1</span><span>W10</span><span>W16</span><span>W24</span><span>W36</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;flex-wrap:wrap;">
+            <span id="risk-badge" class="risk-badge high">CRITICAL RISK</span>
+            <span id="risk-pct" style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;color:var(--rose);">Up to 90%</span>
+          </div>
+          <p id="risk-organs" style="font-size:0.92rem;margin:0;color:var(--slate-700);"><strong>Primary Vulnerabilities:</strong> Multiple congenital defects (heart/PDA, cataracts, deafness, microcephaly), miscarriage, or stillbirth.</p>
+          <div class="source-tag" style="margin-top:4px;">Sources: <a href="https://www.who.int/publications/m/item/vaccine-preventable-diseases-surveillance-standards-crs" target="_blank" rel="noopener">WHO CRS Surveillance</a> • <a href="https://www.cdc.gov/global-rubella-vaccination/data-research/facts-stats/index.html" target="_blank" rel="noopener">CDC Fast Facts</a></div>
+        </div>
+        <div class="media-card">
+          <div class="media-frame tall" onclick="openLightbox('Rash2.jpg', 'Extensive cutaneous Rubella rash presentation.')">
+            <img src="Rash2.jpg" alt="Rubella rash clinical view 2">
+            <span class="zoom-hint">Zoom</span>
+          </div>
+          <div class="media-caption">Clinical Rubella rash • Even mild maternal illness carries severe fetal risk</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: PATHOGENESIS -->
+  <section class="slide" data-section="Pregnancy Risk" data-title="Pathogenesis"
+    data-note="شرح المسار بخطوتين واضحتين فقط: أولاً في الأم (جهاز تنفسي ← عقد لمفاوية ← دم)، ثم إلى الجنين عبر المشيمة (التهاب المشيمة Placentitis ← تثبيط انقسام الخلايا وموتها المبرمج).">
+    <div class="content-box">
+      <div class="eyebrow">Mechanism of Disease</div>
+      <h2>Pathogenesis &amp; Transplacental Spread</h2>
+      <div class="grid-2 align-stretch">
+        <div class="panel panel-primary" style="justify-content:flex-start;">
+          <div class="step-num">01</div>
+          <h3 style="color:var(--primary);margin-bottom:10px;">Maternal Infection</h3>
+          <ul class="clean-list">
+            <li>Airborne entry via upper respiratory mucosa.</li>
+            <li>Replication in nasopharynx &amp; regional lymph nodes.</li>
+            <li><strong>Viremia (5–7 days)</strong> spreads virus to skin and internal organs.</li>
+          </ul>
+        </div>
+        <div class="panel panel-rose" style="justify-content:flex-start;">
+          <div class="step-num rose">02</div>
+          <h3 style="color:var(--rose);margin-bottom:10px;">Fetal Infection</h3>
+          <ul class="clean-list rose">
+            <li>Virus infects placental chorionic villi (<strong>Placentitis</strong>).</li>
+            <li>Enters fetal circulation causing chronic endothelial damage.</li>
+            <li><strong>Inhibits mitosis</strong> &amp; induces apoptosis during organogenesis.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="insight-bar rose">
+        <strong>Outcome:</strong> Miscarriage (&lt;20 wks), stillbirth, or Congenital Rubella Syndrome (CRS). Up to <strong>33% of infants with CRS die before age 1</strong> (CDC).
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: CRS TRIAD -->
+  <section class="slide" data-section="CRS Triad" data-title="CRS Classic Triad"
+    data-note="الثالوث الكلاسيكي الشهير لـ CRS: العين (الساد/الماء الأبيض)، الأذن (الصمم الحسي العصبي — الأكثر شيوعاً)، والقلب (القناة الشريانية السالكة PDA).">
+    <div class="content-box text-center">
+      <div class="eyebrow">Congenital Rubella Syndrome</div>
+      <h2>The Classic Teratogenic Triad</h2>
+      <p style="max-width:720px;margin:0 auto 24px;">Leading vaccine-preventable cause of birth defects worldwide (historically ~100,000 CRS births/year; ~32,000 estimated in 2019 — WHO/CDC).</p>
+      <div class="grid-3">
+        <div class="panel panel-primary" style="align-items:center;text-align:center;">
+          <div class="step-num">1</div>
+          <h3>Ocular Defects</h3>
+          <p style="font-size:0.94rem;">Cataracts, microphthalmia, and congenital glaucoma.</p>
+        </div>
+        <div class="panel panel-teal" style="align-items:center;text-align:center;">
+          <div class="step-num teal">2</div>
+          <h3>Auditory Defects</h3>
+          <p style="font-size:0.94rem;">Sensorineural hearing loss — up to 60% of cases.</p>
+        </div>
+        <div class="panel panel-rose" style="align-items:center;text-align:center;">
+          <div class="step-num rose">3</div>
+          <h3>Cardiac Defects</h3>
+          <p style="font-size:0.94rem;">Patent Ductus Arteriosus (PDA) &amp; structural lesions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: OCULAR -->
+  <section class="slide" data-section="CRS Triad" data-title="Ocular Defects"
+    data-note="الماء الأبيض الخلقي (Cataract) ينتج عن تلف عدسة العين أثناء تكونها الجنيني وغالباً يصيب العينين معاً.">
+    <div class="content-box">
+      <div class="eyebrow">CRS Triad — 1 of 3</div>
+      <h2>1. Ocular Defects (Congenital Cataract)</h2>
+      <div class="grid-2">
+        <div class="svg-stage" style="height:242px;">
+          <svg width="260" height="145" viewBox="0 0 260 150" role="img" aria-label="Eye lens clouding diagram">
+            <path d="M 10 75 Q 100 10, 190 75 Q 100 140, 10 75 Z" fill="#fff" stroke="#0369a1" stroke-width="5"/>
+            <circle cx="100" cy="75" r="35" fill="#0f172a"/>
+            <circle cx="100" cy="75" r="28" class="eye-cataract"/>
+            <path d="M 112 52 Q 146 22, 188 34" fill="none" stroke="#be123c" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="194" y="38" fill="#be123c" font-weight="700" font-size="13">Lens</text>
+            <text x="194" y="53" fill="#be123c" font-weight="700" font-size="13">Clouding</text>
+          </svg>
+          <div class="media-caption">Progressive opacification of the developing lens</div>
+        </div>
+        <div class="media-card">
+          <div class="media-frame" onclick="openLightbox('cataract.jpg', 'Congenital cataract associated with CRS.')">
+            <img src="cataract.jpg" alt="Congenital cataract CRS">
+            <span class="zoom-hint">Zoom</span>
+          </div>
+          <div class="media-caption">Congenital cataract in a CRS-affected infant</div>
+        </div>
+      </div>
+      <div class="insight-bar rose">Includes <strong>Cataracts</strong>, <strong>Microphthalmia</strong>, and <strong>Congenital Glaucoma</strong> — often bilateral.</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: AUDITORY -->
+  <section class="slide" data-section="CRS Triad" data-title="Auditory Defects"
+    data-note="فقدان السمع الحسي العصبي هو العيب المنفرد الأكثر شيوعاً في CRS، ويصيب حتى 60% من الأطفال المصابين، وقد يكون العرض الوحيد إذا حدثت العدوى بعد الأسبوع 12.">
+    <div class="content-box text-center">
+      <div class="eyebrow">CRS Triad — 2 of 3</div>
+      <h2>2. Auditory Defects (Sensorineural Deafness)</h2>
+      <div class="svg-stage" style="max-width:420px;margin:4px auto 20px;padding:24px;">
+        <svg width="210" height="140" viewBox="0 0 210 150" role="img" aria-label="Sensorineural hearing loss diagram">
+          <path d="M 88 18 C 118 18, 138 38, 138 68 C 138 98, 118 128, 93 138 C 73 146, 58 128, 58 108 C 58 88, 78 88, 78 73 C 78 58, 63 58, 63 38 C 63 23, 73 18, 88 18 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M 103 44 C 122 50, 118 74, 103 84 C 93 89, 78 84, 78 73" fill="none" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 186 48 Q 156 75, 186 102" fill="none" stroke="#94a3b8" stroke-width="4" class="sound-wave"/>
+          <path d="M 166 58 Q 146 75, 166 92" fill="none" stroke="#94a3b8" stroke-width="4" class="sound-wave" style="animation-delay:0.6s"/>
+          <line x1="138" y1="60" x2="168" y2="90" stroke="#be123c" stroke-width="6" stroke-linecap="round"/>
+          <line x1="168" y1="60" x2="138" y2="90" stroke="#be123c" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="media-caption">Cochlear damage leading to permanent sensorineural hearing loss</div>
+      </div>
+      <div class="metric-card center" style="max-width:520px;margin:0 auto;">
+        <div class="metric-value rose">Up to 60%</div>
+        <div class="metric-label">of CRS infants develop sensorineural deafness</div>
+        <div class="metric-sub">Most common standalone manifestation of Congenital Rubella Syndrome</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: CARDIAC -->
+  <section class="slide" data-section="CRS Triad" data-title="Cardiac Defects"
+    data-note="القناة الشريانية السالكة (PDA) هي أشهر تشوه قلبي في متلازمة الحصبة الألمانية الخلقية، وتحدث غالباً مع صغر حجم الرأس عند الإصابة المبكرة.">
+    <div class="content-box">
+      <div class="eyebrow">CRS Triad — 3 of 3</div>
+      <h2>3. Cardiac Defects &amp; Microcephaly</h2>
+      <div class="grid-2">
+        <div class="svg-stage" style="height:242px;">
+          <svg width="205" height="145" viewBox="0 0 200 155" role="img" aria-label="Patent Ductus Arteriosus diagram" class="heart-beat">
+            <path d="M 100 142 C 100 142, 22 92, 22 52 C 22 22, 62 12, 100 42 C 138 12, 178 22, 178 52 C 178 92, 100 142, 100 142 Z" fill="#be123c"/>
+            <path d="M 100 42 Q 120 8, 140 4" fill="none" stroke="#0369a1" stroke-width="11" stroke-linecap="round"/>
+            <path d="M 60 42 Q 80 8, 100 4" fill="none" stroke="#0f766e" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="118" cy="22" r="10" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5"/>
+            <text x="134" y="27" fill="#0f172a" font-weight="800" font-size="14">PDA</text>
+          </svg>
+          <div class="media-caption">Patent Ductus Arteriosus (PDA) — hallmark CRS lesion</div>
+        </div>
+        <div class="media-card">
+          <div class="media-frame" onclick="openLightbox('crs_baby.jpg', 'Clinical study image of an infant affected by CRS.')">
+            <img src="crs_baby.jpg" alt="Infant affected by CRS">
+            <span class="zoom-hint">Zoom</span>
+          </div>
+          <div class="media-caption">Clinical reference: infant with CRS manifestations</div>
+        </div>
+      </div>
+      <div class="insight-bar rose">Primarily <strong>Patent Ductus Arteriosus (PDA)</strong> and pulmonary artery stenosis, often coupled with microcephaly.</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: NEUROLOGICAL -->
+  <section class="slide" data-section="Clinical" data-title="Neurological Impact"
+    data-note="اذكر المضاعفات العصبية المتأخرة بإيجاز: صغر حجم الرأس، التأخر النمائي، التهاب الدماغ الشامل النادر (PRP)، وارتفاع احتمالية طيف التوحد حسب دراسات المتابعة الطويلة (Stella Chess).">
+    <div class="content-box">
+      <div class="eyebrow">Extended Manifestations</div>
+      <h2>Neurological &amp; Late Manifestations</h2>
+      <div class="grid-2 align-stretch">
+        <div class="panel panel-primary" style="justify-content:flex-start;">
+          <h3 style="color:var(--primary);margin-bottom:10px;">Neurological Impact</h3>
+          <ul class="clean-list">
+            <li><strong>Microcephaly:</strong> Impaired fetal brain growth during organogenesis.</li>
+            <li><strong>Developmental Delays:</strong> Intellectual, motor, and speech impairment.</li>
+            <li><strong>PRP:</strong> <em>Progressive Rubella Panencephalitis</em> — rare, fatal late-onset deterioration.</li>
+          </ul>
+        </div>
+        <div class="panel panel-rose" style="justify-content:flex-start;">
+          <h3 style="color:var(--rose);margin-bottom:10px;">Autism Spectrum Link</h3>
+          <p>Longitudinal studies (e.g., <strong>Stella Chess</strong>) observed a markedly higher prevalence of autism spectrum behaviors among children born with CRS than in the general population.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: VITAMIN A -->
+  <section class="slide" data-section="Clinical" data-title="RuV & Vitamin A"
+    data-note="هذه نقطة مميزة في بحثكم: الكبد يخزن 80% من فيتامين A، وإصابته بالفيروس قد تسبب إطلاق غير منضبط للريتينويدات بالدم (Functional Hypervitaminosis A)، وهي فرضية قد تفسر زيادة التشوهات.">
+    <div class="content-box">
+      <div class="eyebrow">Pathophysiological Hypothesis</div>
+      <h2>Relationship Between RuV &amp; Vitamin A</h2>
+      <div class="grid-2 ratio-60-40">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <p>The liver stores ~<strong>80%</strong> of total body Vitamin A inside hepatic stellate cells.</p>
+          <ul class="clean-list teal">
+            <li>Rubella can disrupt liver tissue (from mild jaundice to rare hepatic failure).</li>
+            <li>Localized cell injury releases stored retinoids into maternal blood.</li>
+            <li>Resulting <strong>Functional Hypervitaminosis A</strong> is proposed to amplify teratogenic risk.</li>
+          </ul>
+        </div>
+        <div class="svg-stage" style="padding:20px;">
+          <svg width="230" height="165" viewBox="0 0 220 165" role="img" aria-label="Retinoid pathway schematic">
+            <line x1="110" y1="60" x2="110" y2="28" stroke="#0369a1" stroke-width="3" class="bond-flow"/>
+            <line x1="138" y1="86" x2="174" y2="86" stroke="#0369a1" stroke-width="3" class="bond-flow"/>
+            <line x1="82" y1="86" x2="46" y2="86" stroke="#be123c" stroke-width="3" class="bond-flow"/>
+            <circle cx="110" cy="86" r="30" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+            <text x="110" y="90" text-anchor="middle" font-weight="800" font-size="13" fill="#78350f">Vit A</text>
+            <circle cx="110" cy="20" r="18" fill="#0f766e"/>
+            <text x="110" y="24" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">T-Cell</text>
+            <circle cx="188" cy="86" r="20" fill="#0369a1"/>
+            <text x="188" y="90" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Barrier</text>
+            <circle cx="32" cy="86" r="20" fill="#be123c"/>
+            <text x="32" y="90" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Liver</text>
+            <text x="110" y="146" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">Retinoid Release Hypothesis</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: LAB DIAGNOSIS -->
+  <section class="slide" data-section="Clinical" data-title="Lab Diagnosis"
+    data-note="اشرح خطوات الفحص السريع: 10 مايكرولتر سيرم + 70 مايكرولتر بفر + انتظار 15 دقيقة. ثم اضغط على زر المحاكي لتري اللجنة كيف نقرأ خطوط C و G و M مباشرةً.">
+    <div class="content-box">
+      <div class="eyebrow">Diagnostic Workflow</div>
+      <h2>Laboratory Diagnosis &amp; Screening</h2>
+      <div class="grid-2 align-stretch">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <h3 style="color:var(--primary);">Rapid Cassette Immunoassay</h3>
+          <ul class="clean-list">
+            <li><strong>Serum:</strong> <strong>10 µL</strong> added to sample well (S) via micropipette.</li>
+            <li><strong>Buffer:</strong> <strong>70 µL</strong> reagent buffer applied immediately.</li>
+            <li><strong>Read Time:</strong> Interpret strictly at <strong>15 minutes</strong>.</li>
+          </ul>
+          <div class="media-card" style="padding:8px;">
+            <div class="media-frame compact" onclick="openLightbox('lab_testing_hd.jpg', 'TORCH Rubella IgG/IgM rapid diagnostic cassette, micropipette, and buffer.')">
+              <img src="lab_testing_hd.jpg" alt="TORCH Rubella IgG/IgM cassette">
+              <span class="zoom-hint">Zoom</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel panel-teal" style="justify-content:space-between;gap:16px;">
+          <div>
+            <h3 style="color:var(--secondary);margin-bottom:10px;">Confirmatory Gold Standards</h3>
+            <ul class="clean-list teal">
+              <li><strong>IgG Avidity Test:</strong> Distinguishes acute primary infection (<em>low avidity</em>) from past immunity (<em>high avidity</em>).</li>
+              <li><strong>RT-PCR:</strong> Viral RNA detection in amniotic fluid or blood to definitively confirm prenatal CRS.</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-lab')">Interactive Cassette Simulator →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: TREATMENT -->
+  <section class="slide" data-section="Clinical" data-title="Treatment"
+    data-note="تذكير مختصر: لا يوجد دواء مضاد للفيروس، العلاج داعم فقط (باراسيتامول للحرارة وآمن للحامل، مضاد هيستامين للحكة، وعزل أسبوع بعد ظهور الطفح).">
+    <div class="content-box">
+      <div class="eyebrow">Clinical Management</div>
+      <h2>Treatment Protocols</h2>
+      <div class="grid-3">
+        <div class="panel panel-rose" style="justify-content:flex-start;">
+          <div class="step-num rose">1</div>
+          <h3 style="color:var(--rose);">No Specific Antiviral</h3>
+          <p style="font-size:0.94rem;">No targeted therapy eradicates Rubella virus; care is strictly supportive and monitored.</p>
+        </div>
+        <div class="panel panel-primary" style="justify-content:flex-start;">
+          <div class="step-num">2</div>
+          <h3 style="color:var(--primary);">Symptomatic Relief</h3>
+          <p style="font-size:0.94rem;"><strong>Paracetamol</strong> for fever/pain (safe in pregnancy). <strong>Cetirizine</strong> may ease rash itching.</p>
+        </div>
+        <div class="panel panel-teal" style="justify-content:flex-start;">
+          <div class="step-num teal">3</div>
+          <h3 style="color:var(--secondary);">Strict Isolation</h3>
+          <p style="font-size:0.94rem;">Isolate for <strong>7 days</strong> after rash onset to protect susceptible pregnant contacts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 15: PREVENTION -->
+  <section class="slide" data-section="Clinical" data-title="Prevention & MMR"
+    data-note="الوقاية هي حجر الأساس: لقاح MMR (سلالة Wistar RA 27/3) بجرعتين يعطي مناعة طويلة الأمد (فعالية 97% بعد جرعة واحدة حسب CDC). مهم جداً: يُمنع أثناء الحمل ويجب تجنب الحمل لمدة 28 يوماً بعده.">
+    <div class="content-box">
+      <div class="eyebrow">Public Health Defense</div>
+      <h2>Prevention &amp; Immunization</h2>
+      <div class="grid-2 align-stretch">
+        <div class="panel panel-primary" style="justify-content:flex-start;">
+          <h3 style="color:var(--primary);margin-bottom:10px;">The MMR Vaccine</h3>
+          <ul class="clean-list">
+            <li><strong>Efficacy:</strong> ~<strong>97%</strong> effective after 1 dose (94%–100%, CDC).</li>
+            <li><strong>Strain:</strong> Live-attenuated <strong>Wistar RA 27/3</strong> (2-dose schedule for durable immunity).</li>
+            <li><strong>Protection:</strong> Strong systemic &amp; mucosal immune barrier.</li>
+          </ul>
+        </div>
+        <div class="panel panel-emerald" style="justify-content:flex-start;">
+          <h3 style="color:var(--emerald);margin-bottom:10px;">Pre-Conception Rules</h3>
+          <ul class="clean-list emerald">
+            <li><strong>Pre-Marital Screening:</strong> Identify non-immune women before pregnancy.</li>
+            <li><strong>Contraindication:</strong> <em>Never</em> administer MMR during pregnancy.</li>
+            <li><strong>Waiting Period:</strong> Avoid conception for <strong>28 days</strong> post-vaccination.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 16: AIMS -->
+  <section class="slide" data-section="Study Design" data-title="Aims of the Study"
+    data-note="ثلاثة أهداف واضحة ومحددة: الكشف المختبري عن IgG/IgM، تقييم العلاقة مع الإجهاض المتكرر، ورفع الوعي بالفحص قبل الزواج واللقاح.">
+    <div class="content-box">
+      <div class="eyebrow">Research Objectives</div>
+      <h2>Aims of the Study</h2>
+      <div class="grid-3">
+        <div class="panel" style="justify-content:flex-start;">
+          <div class="step-num">01</div>
+          <h3>Clinical Detection</h3>
+          <p style="font-size:0.94rem;">Detect Rubella-specific IgG &amp; IgM antibodies in pregnant women with obstetric complications.</p>
+        </div>
+        <div class="panel" style="justify-content:flex-start;">
+          <div class="step-num rose">02</div>
+          <h3>Risk Evaluation</h3>
+          <p style="font-size:0.94rem;">Assess associations between maternal risk factors and recurrent miscarriage rates.</p>
+        </div>
+        <div class="panel" style="justify-content:flex-start;">
+          <div class="step-num emerald">03</div>
+          <h3>Public Awareness</h3>
+          <p style="font-size:0.94rem;">Reinforce the value of pre-marital screening and MMR vaccination coverage.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 17: MATERIAL & METHODS -->
+  <section class="slide" data-section="Study Design" data-title="Material & Methods"
+    data-note="شريحة موحّدة تختصر كل المنهجية: 75 سيدة حامل في مستشفيات بغداد، مدة الجمع 5 أشهر، سحب دم وريدي وطرد مركزي وفحص بكاسيت IgG/IgM.">
+    <div class="content-box">
+      <div class="eyebrow">Methodology</div>
+      <h2>Material &amp; Methods</h2>
+      <div class="grid-3" style="margin-bottom:18px;">
+        <div class="metric-card">
+          <div class="metric-value">75</div>
+          <div class="metric-label">Participants</div>
+          <div class="metric-sub">Pregnant women with obstetric complications</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value teal">5 Months</div>
+          <div class="metric-label">Oct 2025 – Feb 2026</div>
+          <div class="metric-sub">Clinical collection window</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">Baghdad</div>
+          <div class="metric-label">Study Location</div>
+          <div class="metric-sub">Hospitals &amp; clinical centers</div>
+        </div>
+      </div>
+      <div class="grid-2 align-stretch">
+        <div class="panel">
+          <h3>Sample Processing</h3>
+          <p style="font-size:0.94rem;">Venous blood drawn under sterile conditions and centrifuged to isolate clear test serum.</p>
+        </div>
+        <div class="panel panel-primary" style="justify-content:space-between;gap:10px;">
+          <div>
+            <h3 style="color:var(--primary);">Lateral Flow Immunoassay</h3>
+            <p style="font-size:0.94rem;">Rubella IgG/IgM Rapid Test Cassette: <strong>10 µL</strong> serum + <strong>70 µL</strong> buffer, read at 15 min.</p>
+          </div>
+          <div><button class="btn btn-outline" onclick="openModal('modal-lab')">Preview Simulator →</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 18: RESULTS — DEMOGRAPHICS -->
+  <section class="slide" data-section="Results" data-title="Demographics"
+    data-note="متوسط عمر المشاركات 27.7 سنة (ذروة الإنجاب)، وأبرز رقم هنا هو أن 56.3% من النساء تعرضن لإجهاضين أو أكثر.">
+    <div class="content-box">
+      <div class="eyebrow">Results — 1 of 4</div>
+      <h2>Demographic Data &amp; Miscarriage Rate</h2>
+      <div class="grid-2">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="metric-card">
+            <div class="metric-value">27.7 ± 7.43</div>
+            <div class="metric-label">Mean Maternal Age (Years)</div>
+            <div class="metric-sub">Range: 16 – 46 years</div>
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="metric-card">
+              <div class="metric-value rose">1.61</div>
+              <div class="metric-label">Mean Miscarriages</div>
+              <div class="metric-sub">Per participant</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value teal">2.54</div>
+              <div class="metric-label">Mean Live Births</div>
+              <div class="metric-sub">Per participant</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel text-center" style="align-items:center;gap:14px;">
+          <h3>Recurrent Miscarriage Rate</h3>
+          <div class="donut-wrap" role="img" aria-label="56.3 percent experienced 2 or more miscarriages">
+            <svg class="donut-svg" viewBox="0 0 200 200">
+              <circle class="donut-track" cx="100" cy="100" r="80"/>
+              <circle class="donut-seg" cx="100" cy="100" r="80"/>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-pct">56.3%</div>
+              <div class="donut-lbl">2+ Miscarriages</div>
+            </div>
+          </div>
+          <div class="chart-legend" style="margin-bottom:0;">
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--rose);"></span>2+ Losses (56.3%)</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--secondary);"></span>1 Loss (43.7%)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 19: RESULTS — AGE GROUP -->
+  <section class="slide" data-section="Results" data-title="By Age Group"
+    data-note="أعلى نسبة إجهاض سُجلت في الفئة العمرية 22–27 سنة (28 حالة)، وهو ما يتطابق مع ذروة النشاط الإنجابي للمرأة.">
+    <div class="content-box">
+      <div class="eyebrow">Results — 2 of 4</div>
+      <h2>Miscarriage Distribution by Age Group</h2>
+      <div class="chart-area">
+        <div class="chart-col">
+          <div class="bar" style="--bar-h:36%;"><span class="bar-val">10<span class="sub-pct">21.7%</span></span></div>
+          <div class="bar-label">16 – 21</div>
+        </div>
+        <div class="chart-col">
+          <div class="bar peak" style="--bar-h:100%;"><span class="bar-val">28<span class="sub-pct" style="color:var(--rose);">75.4%</span></span></div>
+          <div class="bar-label peak">22 – 27<small>Peak</small></div>
+        </div>
+        <div class="chart-col">
+          <div class="bar" style="--bar-h:57%;"><span class="bar-val">16<span class="sub-pct">42.0%</span></span></div>
+          <div class="bar-label">28 – 33</div>
+        </div>
+        <div class="chart-col">
+          <div class="bar" style="--bar-h:25%;"><span class="bar-val">7<span class="sub-pct">17.4%</span></span></div>
+          <div class="bar-label">34 – 39</div>
+        </div>
+        <div class="chart-col">
+          <div class="bar" style="--bar-h:18%;"><span class="bar-val">5<span class="sub-pct">15.9%</span></span></div>
+          <div class="bar-label">40 – 46</div>
+        </div>
+      </div>
+      <div class="insight-bar rose" style="margin-top:24px;"><strong>Peak Incidence:</strong> Ages <strong>22–27</strong> recorded the highest burden (28 cases, 75.4%), matching peak reproductive years.</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 20: RESULTS — RESIDENCY -->
+  <section class="slide" data-section="Results" data-title="Urban vs Rural"
+    data-note="في الريف كان متوسط الولادات الحية أعلى (3.0 مقابل 2.2)، بينما كان متوسط الإجهاض أعلى بشكل طفيف في المدينة (1.65 مقابل 1.57).">
+    <div class="content-box">
+      <div class="eyebrow">Results — 3 of 4</div>
+      <h2>Urban vs. Rural Residency</h2>
+      <div class="chart-legend">
+        <div class="legend-item"><span class="legend-swatch" style="background:var(--secondary);"></span>Mean Live Births</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:var(--rose);"></span>Mean Miscarriages</div>
+      </div>
+      <div class="chart-area" style="justify-content:center;gap:64px;">
+        <div class="chart-col" style="max-width:200px;">
+          <div class="bar-group">
+            <div class="bar grouped teal" style="--bar-h:95%;"><span class="bar-val">3.00</span></div>
+            <div class="bar grouped rose" style="--bar-h:50%;"><span class="bar-val">1.57</span></div>
+          </div>
+          <div class="bar-label">Rural (Village)</div>
+        </div>
+        <div class="chart-col" style="max-width:200px;">
+          <div class="bar-group">
+            <div class="bar grouped teal" style="--bar-h:70%;"><span class="bar-val">2.20</span></div>
+            <div class="bar grouped rose" style="--bar-h:52%;"><span class="bar-val">1.65</span></div>
+          </div>
+          <div class="bar-label">Urban (City)</div>
+        </div>
+      </div>
+      <div class="insight-bar" style="margin-top:24px;">Rural mothers averaged more live births (<strong>3.00 vs. 2.20</strong>), while urban mothers showed slightly higher mean miscarriages (<strong>1.65 vs. 1.57</strong>).</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 21: RESULTS — PHYSICAL ACTIVITY -->
+  <section class="slide" data-section="Results" data-title="Physical Activity"
+    data-note="المشاركات ذوات النشاط البدني الضعيف سجلن أعلى متوسط إجهاض (1.80) وأقل متوسط ولادات حية (2.24).">
+    <div class="content-box">
+      <div class="eyebrow">Results — 4 of 4</div>
+      <h2>Impact of Physical Activity</h2>
+      <div class="chart-legend">
+        <div class="legend-item"><span class="legend-swatch" style="background:var(--secondary);"></span>Mean Live Births</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:var(--rose);"></span>Mean Miscarriages</div>
+      </div>
+      <div class="chart-area">
+        <div class="chart-col" style="max-width:190px;">
+          <div class="bar-group">
+            <div class="bar grouped teal" style="--bar-h:98%;"><span class="bar-val">3.14</span></div>
+            <div class="bar grouped rose" style="--bar-h:51%;"><span class="bar-val">1.64</span></div>
+          </div>
+          <div class="bar-label">Strong Activity</div>
+        </div>
+        <div class="chart-col" style="max-width:190px;">
+          <div class="bar-group">
+            <div class="bar grouped teal" style="--bar-h:77%;"><span class="bar-val">2.46</span></div>
+            <div class="bar grouped rose" style="--bar-h:48%;"><span class="bar-val">1.54</span></div>
+          </div>
+          <div class="bar-label">Normal Activity</div>
+        </div>
+        <div class="chart-col" style="max-width:190px;">
+          <div class="bar-group">
+            <div class="bar grouped teal" style="--bar-h:70%;"><span class="bar-val">2.24</span></div>
+            <div class="bar grouped rose" style="--bar-h:56%;"><span class="bar-val">1.80</span></div>
+          </div>
+          <div class="bar-label">Weak Activity</div>
+        </div>
+      </div>
+      <div class="insight-bar" style="margin-top:24px;"><strong>Weak physical activity</strong> coincided with the highest mean miscarriage rate (<strong>1.80</strong>) and lowest live births (<strong>2.24</strong>).</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 22: DISCUSSION & RECOMMENDATIONS -->
+  <section class="slide" data-section="Conclusion" data-title="Discussion & Action"
+    data-note="اربط النتائج بالتوصيات بوضوح: 56.3% إجهاض متكرر + ذروة عمر 22–27 سنة = ضرورة حتمية للفحص الإلزامي قبل الزواج وتوسيع تغطية لقاح MMR.">
+    <div class="content-box">
+      <div class="eyebrow">Synthesis &amp; Policy</div>
+      <h2>Discussion &amp; Key Recommendations</h2>
+      <div class="grid-2 align-stretch">
+        <div class="panel panel-rose" style="justify-content:flex-start;">
+          <h3 style="color:var(--rose);margin-bottom:10px;">Key Takeaways</h3>
+          <ul class="clean-list rose">
+            <li><strong>56.3% recurrence</strong> highlights the silent community burden of TORCH / Rubella exposure.</li>
+            <li>Mean age <strong>27.7</strong> (peak <strong>22–27</strong>) places screening priority squarely on preconception care.</li>
+            <li>Lifestyle factors (lower activity, urban setting) modestly tracked higher miscarriage averages.</li>
+          </ul>
+        </div>
+        <div class="panel panel-emerald" style="justify-content:flex-start;">
+          <h3 style="color:var(--emerald);margin-bottom:10px;">Recommendations</h3>
+          <ul class="clean-list emerald">
+            <li><strong>Mandatory Pre-Marital Screening:</strong> Compulsory Rubella IgG/IgM testing across health centers.</li>
+            <li><strong>Expanded MMR Immunization:</strong> Vaccinate susceptible women of childbearing age before pregnancy.</li>
+            <li><strong>Confirm Equivocal Cases:</strong> Pair rapid cassettes with IgG Avidity / RT-PCR in clinical protocols.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 23: SCIENTIFIC REFERENCES -->
+  <section class="slide" data-section="Conclusion" data-title="References"
+    data-note="هذه الشريحة تعطي بحثكم مصداقية عالية جداً أمام اللجنة؛ كل المصادر رسمية وموثوقة (WHO، CDC، ICTV، NCBI StatPearls) وقابلة للفتح مباشرةً.">
+    <div class="content-box">
+      <div class="eyebrow">Evidence Base</div>
+      <h2>Verified Scientific References</h2>
+      <div class="ref-list">
+        <a class="ref-item" href="https://www.who.int/news-room/fact-sheets/detail/rubella" target="_blank" rel="noopener">
+          <span class="ref-org">WHO • Fact Sheet (2026)</span>
+          <span class="ref-title">Rubella — Key Facts &amp; Global Burden</span>
+          <span class="ref-note">90% early fetal risk, CRS shedding ≥1 year, 17,865 reported cases (2022).</span>
+        </a>
+        <a class="ref-item" href="https://www.cdc.gov/rubella/hcp/clinical-overview/index.html" target="_blank" rel="noopener">
+          <span class="ref-org">CDC • Clinical Overview</span>
+          <span class="ref-title">Clinical Overview of Rubella</span>
+          <span class="ref-note">Incubation 12–23 days, contagious window ±7 days, 25–50% asymptomatic.</span>
+        </a>
+        <a class="ref-item" href="https://www.cdc.gov/rubella/hcp/vaccine-considerations/index.html" target="_blank" rel="noopener">
+          <span class="ref-org">CDC • Immunization</span>
+          <span class="ref-title">Rubella Vaccine Recommendations (MMR)</span>
+          <span class="ref-note">~97% effectiveness (1 dose, range 94%–100%); pregnancy contraindication.</span>
+        </a>
+        <a class="ref-item" href="https://www.cdc.gov/global-rubella-vaccination/data-research/facts-stats/index.html" target="_blank" rel="noopener">
+          <span class="ref-org">CDC • Global Data</span>
+          <span class="ref-title">Fast Facts: Rubella &amp; CRS</span>
+          <span class="ref-note">33% infant mortality in CRS before age 1; ~32,000 CRS cases (2019).</span>
+        </a>
+        <a class="ref-item" href="https://ictv.global/report/chapter/matonaviridae/matonaviridae" target="_blank" rel="noopener">
+          <span class="ref-org">ICTV • Virus Taxonomy</span>
+          <span class="ref-title">Family: Matonaviridae (Genus Rubivirus)</span>
+          <span class="ref-note">Official reclassification of <em>Rubivirus rubellae</em>.</span>
+        </a>
+        <a class="ref-item" href="https://www.ncbi.nlm.nih.gov/books/NBK559040/" target="_blank" rel="noopener">
+          <span class="ref-org">NCBI • StatPearls (2025)</span>
+          <span class="ref-title">Rubella — Virology &amp; Pathophysiology</span>
+          <span class="ref-note">~9.7 kb (+)ssRNA genome, E1/E2 glycoproteins, and capsid structure.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 24: THANK YOU & QUICK QUIZ -->
+  <section class="slide" data-section="Conclusion" data-title="Thank You"
+    data-note="اشكر اللجنة على حسن الاستماع. يمكنك فتح الاختبار التفاعلي السريع (3 أسئلة) إذا رغبت بعرض ملخص تفاعلي مشوّق في الختام أو عند أسئلة الحضور.">
+    <div class="content-box text-center">
+      <div class="eyebrow">Graduation Defense • 2026</div>
+      <h2 style="border:none;font-size:clamp(2.1rem,4.4vw,3.3rem);padding-bottom:0;margin-bottom:8px;">Thank You for Listening</h2>
+      <p style="color:var(--secondary);font-size:clamp(1.2rem,2.2vw,1.65rem);font-weight:700;margin-bottom:14px;">We welcome your questions and feedback.</p>
+      <p style="font-size:0.96rem;color:var(--slate-500);margin-bottom:24px;">OSOL AL-DEEN University • College of Health &amp; Medical Technologies</p>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="openQuiz()">Quick 3-Question Review</button>
+        <button class="btn btn-outline" onclick="openOverview()">Jump to Any Slide</button>
+        <button class="btn btn-outline" onclick="goToSlide(0)">Restart Deck</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav id="bottom-nav" aria-label="Slide navigation">
+  <button class="nav-arrow" id="prev-btn" onclick="prevSlide()" aria-label="Previous slide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <div id="dots" role="tablist" aria-label="Slide dots"></div>
+  <button class="nav-arrow" id="next-btn" onclick="nextSlide()" aria-label="Next slide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+</nav>
+
+<!-- Presenter Notes Drawer -->
+<aside id="notes-drawer" aria-label="Presenter speaking notes">
+  <div id="notes-header">
+    <span>ملاحظات الإلقاء — Presenter Notes</span>
+    <button id="notes-close" onclick="toggleNotes()" aria-label="Close notes">&times;</button>
+  </div>
+  <div id="notes-body"></div>
+</aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- MODAL: E1 & E2 -->
+<div class="modal-overlay" id="modal-structure" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal('modal-structure')" aria-label="Close">&times;</button>
+    <div class="eyebrow">Virology Deep Dive</div>
+    <h2 style="margin-bottom:14px;">Glycoproteins E1 &amp; E2</h2>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="panel panel-primary">
+        <h3 style="color:var(--primary);">E1 Glycoprotein</h3>
+        <p style="font-size:0.95rem;">Mediates host cell attachment and endosomal membrane fusion. Carries the primary neutralizing antibody epitopes targeted by natural and vaccine immunity.</p>
+      </div>
+      <div class="panel panel-rose">
+        <h3 style="color:var(--rose);">E2 Glycoprotein</h3>
+        <p style="font-size:0.95rem;">Forms a heterodimer with E1, spans the lipid envelope, and binds the internal Capsid (C) protein to stabilize the virion structure.</p>
+      </div>
+    </div>
+  </div>
 </div>
-</div> 
-<div style="background:rgba(2, 132, 199, 0.05);padding:26px;border-radius:20px;border:1px solid rgba(2, 132, 199, 0.15); height: 100%; display: flex; flex-direction: column; justify-content: center;"> 
-<h3 style="color:var(--secondary); font-size:1.4rem;">Confirmatory Diagnostics</h3> 
-<ul> 
-<li><strong>IgG Avidity Test:</strong> Utilized in unclear gestational conditions to distinguish between active acute infections (Low Avidity) and historical baseline exposure (High Avidity).</li> 
-<li><strong>RT-PCR:</strong> Molecular detection of viral RNA in amniotic fluid or blood. The gold standard to definitively confirm prenatal CRS.</li> 
-</ul> 
-</div> 
-</div> 
-</div> 
-</div> 
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Rubella Virus Treatment Protocols</h2> 
-<div class="grid-3" style="margin-top:20px;"> 
-<div class="stat-box" style="background:white; border-top:4px solid var(--accent-pink); text-align:left; align-items:start;"><span style="font-size:1.5rem; margin-bottom:8px;">❌</span><h3 style="color:var(--accent-pink); font-size:1.1rem;">No Specific Antiviral</h3><p style="font-size:0.95rem; margin:0;">There is no specific antiviral treatment to eradicate the virus. Medical management focuses entirely on supportive therapies.</p></div> 
-<div class="stat-box" style="background:white; border-top:4px solid var(--primary); text-align:left; align-items:start;"><span style="font-size:1.5rem; margin-bottom:8px;">🩹</span><h3 style="color:var(--primary); font-size:1.1rem;">Symptomatic Relief</h3><p style="font-size:0.95rem; margin:0;">Paracetamol serves as the primary safe option for fever and discomfort across all profiles, including pregnant women. Antihistamines like Cetirizine alleviate rash itching.</p></div> 
-<div class="stat-box" style="background:white; border-top:4px solid var(--secondary); text-align:left; align-items:start;"><span style="font-size:1.5rem; margin-bottom:8px;">🚪</span><h3 style="color:var(--secondary); font-size:1.1rem;">Strict Isolation</h3><p style="font-size:0.95rem; margin:0;">Isolation for approximately one week after the maculopapular rash appears is mandatory to halt immediate transmission within public domains.</p></div> 
-</div> 
-</div> 
-</div> 
+<!-- MODAL: CASSETTE SIMULATOR -->
+<div class="modal-overlay" id="modal-lab" role="dialog" aria-modal="true">
+  <div class="modal-card wide" style="max-width:760px;">
+    <button class="modal-close" onclick="closeModal('modal-lab')" aria-label="Close">&times;</button>
+    <div class="eyebrow">Interactive Diagnostic Tool</div>
+    <h2 style="margin-bottom:12px;">Rubella IgG / IgM Cassette Simulator</h2>
+    <p style="font-size:0.92rem;margin-bottom:14px;">Preview expected lateral flow lines at 15 minutes (10 µL serum + 70 µL buffer):</p>
+    <div class="sim-tabs">
+      <button class="sim-tab active" data-state="igg" onclick="setCassetteState('igg', this)">Past Immunity (IgG+)</button>
+      <button class="sim-tab" data-state="igm" onclick="setCassetteState('igm', this)">Acute Infection (IgM+)</button>
+      <button class="sim-tab" data-state="both" onclick="setCassetteState('both', this)">Both (IgG+ / IgM+)</button>
+      <button class="sim-tab" data-state="neg" onclick="setCassetteState('neg', this)">Negative (Susceptible)</button>
+    </div>
+    <div class="cassette-stage">
+      <svg viewBox="0 0 280 120" width="100%" role="img" aria-label="Simulated Rubella cassette">
+        <rect x="8" y="10" width="264" height="100" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+        <rect x="24" y="24" width="52" height="72" rx="8" fill="#0f766e"/>
+        <text x="50" y="54" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">TORCH</text>
+        <text x="50" y="69" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ccfbf1">RUBELLA</text>
+        <rect x="92" y="34" width="104" height="52" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="114" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">C</text>
+        <text x="144" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">G</text>
+        <text x="174" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">M</text>
+        <rect id="band-c" class="band-line visible" x="111" y="38" width="6" height="44" rx="2" fill="#be123c"/>
+        <rect id="band-g" class="band-line visible" x="141" y="38" width="6" height="44" rx="2" fill="#be123c"/>
+        <rect id="band-m" class="band-line" x="171" y="38" width="6" height="44" rx="2" fill="#be123c"/>
+        <circle cx="234" cy="60" r="18" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+        <circle cx="234" cy="60" r="11" fill="#fff"/>
+        <text x="234" y="95" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">S (10 µL)</text>
+      </svg>
+      <div>
+        <h3 id="sim-title" style="color:var(--emerald);margin-bottom:6px;">Past Infection / Immunity (IgG +)</h3>
+        <p id="sim-desc" style="font-size:0.93rem;margin-bottom:10px;">Lines appear at <strong>Control (C)</strong> and <strong>IgG (G)</strong> — indicates past exposure or MMR vaccination.</p>
+        <div id="sim-action" class="insight-bar emerald" style="margin-top:0;font-size:0.86rem;padding:9px 12px;">Clinical status: Mother is immune; low fetal risk.</div>
+      </div>
+    </div>
+  </div>
+</div>
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Prevention & Immunization Strategies</h2> 
-<div class="grid-2"> 
-<div> 
-<p>Since no specific cure exists, public medical efforts are entirely focused on preemptive immunological defense.</p> 
-<ul> 
-<li><strong>The MMR Vaccine:</strong> A highly effective 2-dose schedule using the live-attenuated Wistar RA 27/3 strain to provide robust, lifelong immunity.</li> 
-<li><strong>Mechanism:</strong> It closely mimics natural infection, inducing an incredibly strong systemic and mucosal immune barrier.</li> 
-</ul> 
-</div> 
-<div style="background:rgba(5, 150, 105, 0.05); padding:24px; border-radius:20px; border:1px solid rgba(5, 150, 105, 0.2);"> 
-<h3 style="color:var(--accent-green); font-size:1.5rem;">Critical Pre-Conception Controls:</h3> 
-<ul> 
-<li><strong>Pre-Marital Screening:</strong> Non-immune women must be systematically identified via laboratory antibody tracking before approval.</li> 
-<li><strong>Strict Contraindication:</strong> MMR is strictly forbidden during pregnancy. Women must avoid conception for 28 days post-injection.</li> 
-</ul> 
-</div> 
-</div> 
-</div> 
-</div> 
+<!-- MODAL: OVERVIEW -->
+<div class="modal-overlay" id="modal-overview" role="dialog" aria-modal="true">
+  <div class="modal-card wide">
+    <button class="modal-close" onclick="closeModal('modal-overview')" aria-label="Close">&times;</button>
+    <div class="eyebrow">Navigation</div>
+    <h2 style="margin-bottom:6px;">Slide Overview</h2>
+    <p style="font-size:0.9rem;color:var(--slate-500);margin-bottom:0;">Click any slide to jump instantly. Shortcut: press <strong>G</strong>.</p>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+</div>
 
-<div class="slide"> 
-<div class="content-box" style="justify-content:center;"> 
-<h2>Aims of the Study</h2> 
-<div class="grid-3"> 
-<div class="stat-box"><span style="font-size:2rem;">🧪</span><h3 style="color:var(--text-main); font-size:1.4rem;">1. Clinical Detection</h3><p style="font-size:1.1rem;">Detect Rubella-specific antibodies (IgG/IgM) among pregnant women with obstetric complications.</p></div> 
-<div class="stat-box"><span style="font-size:2rem;">📉</span><h3 style="color:var(--text-main); font-size:1.4rem;">2. Risk Evaluation</h3><p style="font-size:1.1rem;">Understand the direct correlation between RuV infection and rates of recurrent miscarriages.</p></div> 
-<div class="stat-box"><span style="font-size:2rem;">📢</span><h3 style="color:var(--text-main); font-size:1.4rem;">3. Public Awareness</h3><p style="font-size:1.1rem;">Emphasize the critical need for pre-marital screening and MMR vaccination coverage.</p></div> 
-</div> 
-</div> 
-</div> 
+<!-- MODAL: LIGHTBOX -->
+<div class="modal-overlay" id="modal-lightbox" role="dialog" aria-modal="true">
+  <div class="modal-card wide" style="max-width:860px;padding:22px;text-align:center;">
+    <button class="modal-close" onclick="closeModal('modal-lightbox')" aria-label="Close">&times;</button>
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption" style="font-size:0.92rem;font-weight:600;color:var(--slate-700);margin:0;"></p>
+  </div>
+</div>
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Research Methodology & Procedure</h2> 
-<div class="grid-2"> 
-<div> 
-<h3 style="color:var(--primary); font-size:1.5rem;">Study Design & Sample</h3> 
-<ul> 
-<li><strong>Sample:</strong> 75 pregnant women with history of obstetric complications.</li> 
-<li><strong>Collection Period:</strong> October 2025 – February 2026.</li> 
-<li><strong>Location:</strong> Hospitals in Baghdad Governorate.</li> 
-</ul> 
-</div> 
-<div style="background:rgba(2, 132, 199, 0.05);padding:26px;border-radius:20px;text-align:center;border:1px solid rgba(2, 132, 199, 0.15);"> 
-<span style="font-size:2.5rem;">🩸</span> 
-<h3 style="color:var(--primary); font-size:1.5rem;">Laboratory Work</h3> 
-<p>Venous blood was drawn and centrifuged to extract serum.</p> 
-<p>We utilized the <strong>Rubella IgG/IgM Rapid Test Cassette</strong> (lateral flow immunoassay) for antibody detection.</p> 
-<button class="btn-interactive" style="width: auto; padding: 10px 20px; font-size: 1.1rem;" onclick="openModal('modal-lab')">📊 View Cassette Interpretation</button> 
-</div> 
-</div> 
-</div> 
-</div> 
+<!-- MODAL: QUICK QUIZ -->
+<div class="modal-overlay" id="modal-quiz" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal('modal-quiz')" aria-label="Close">&times;</button>
+    <div class="eyebrow" id="quiz-progress">Question 1 of 3</div>
+    <h3 id="quiz-q" style="font-size:1.22rem;margin-bottom:6px;"></h3>
+    <div class="quiz-opts" id="quiz-opts"></div>
+    <p id="quiz-exp" style="font-size:0.9rem;color:var(--slate-600);min-height:20px;"></p>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+      <button class="btn btn-primary" id="quiz-next" onclick="nextQuiz()" style="display:none;">Next →</button>
+    </div>
+  </div>
+</div>
 
-<div class="slide"> 
-<div class="content-box" style="justify-content:center;"> 
-<h1 style="font-size:2.8rem; margin-bottom:20px;">Results</h1> 
-<h2>Demographic Data & Miscarriage Rate</h2> 
-<div class="grid-2"> 
-<div> 
-<p style="margin-bottom:16px; font-size:1.3rem;">Descriptive statistics of the 75 participating women:</p> 
-<ul style="font-size:1.3rem;"> 
-<li><strong>Mean Age:</strong> 27.7 ± 7.43 Years (Range: 16-46).</li> 
-<li><strong>Mean Miscarriages:</strong> 1.61 per participant.</li> 
-<li><strong>Mean Live Births:</strong> 2.54 per participant.</li> 
-</ul> 
-</div> 
-<div class="stat-box" style="border-color:var(--primary); padding:24px; background:white; box-shadow:0 8px 16px rgba(0,0,0,0.04);"> 
-    <h3 style="color:var(--primary); margin-bottom:15px; font-size:1.4rem;">Recurrent Miscarriage Rate</h3> 
-    <div class="pie-chart" title="56.3% Experienced 2+ Miscarriages"></div> 
-    <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; padding-left: 20px; margin-top:20px;"> 
-        <div style="display: flex; align-items: center; gap: 8px;"> 
-            <div style="width: 14px; height: 14px; background: var(--accent-pink); border-radius: 4px;"></div> 
-            <span style="font-size: 1rem; font-weight: bold; color:var(--text-main);">2+ Miscarriages (56.3%)</span> 
-        </div> 
-        <div style="display: flex; align-items: center; gap: 8px;"> 
-            <div style="width: 14px; height: 14px; background: var(--secondary); border-radius: 4px;"></div> 
-            <span style="font-size: 1rem; font-weight: bold; color:var(--text-main);">1 Miscarriage (43.7%)</span> 
-        </div> 
-    </div> 
-</div> 
-</div> 
-</div> 
-</div> 
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const totalSlides = slides.length;
+const dotsWrap = document.getElementById('dots');
+const curNumEl = document.getElementById('cur-num');
+const totNumEl = document.getElementById('tot-num');
+const progressFill = document.getElementById('progress-fill');
+const sectionNameEl = document.getElementById('section-name');
+const shortTitleEl = document.getElementById('slide-short-title');
+const overviewGrid = document.getElementById('overview-grid');
+const notesBody = document.getElementById('notes-body');
+const notesDrawer = document.getElementById('notes-drawer');
+const btnNotes = document.getElementById('btn-notes');
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Results: Miscarriage by Age Group</h2> 
-<p style="color:var(--text-muted); font-size: 1.2rem;">Distribution of miscarriage cases across age groups among the 75 participants.</p> 
-<div class="chart-wrapper"> 
-    <div class="chart-col"> 
-        <div class="bar" style="height: 35%;">
-            <span class="bar-value">10 Cases (21.7%)</span>
-        </div> 
-        <div class="bar-label">16 – 21</div> 
-    </div> 
-    <div class="chart-col"> 
-        <div class="bar peak" style="height: 100%;">
-            <span class="bar-value">28 Cases (75.4%)</span>
-        </div> 
-        <div class="bar-label" style="color:var(--accent-pink);">22 – 27<br><small>Peak</small></div> 
-    </div> 
-    <div class="chart-col"> 
-        <div class="bar" style="height: 57%;">
-            <span class="bar-value">16 Cases (42.0%)</span>
-        </div> 
-        <div class="bar-label">28 – 33</div> 
-    </div> 
-    <div class="chart-col"> 
-        <div class="bar" style="height: 25%;">
-            <span class="bar-value">7 Cases (17.4%)</span>
-        </div> 
-        <div class="bar-label">34 – 39</div> 
-    </div> 
-    <div class="chart-col"> 
-        <div class="bar" style="height: 17%;">
-            <span class="bar-value">5 Cases (15.9%)</span>
-        </div> 
-        <div class="bar-label">40 – 46</div> 
-    </div> 
-</div> 
-<p style="margin-top:20px; font-weight: bold;">Key Finding: The 22–27 age group recorded the highest incidence, consistent with reproductive activity.</p>
-</div> 
-</div> 
+let currentIndex = 0;
+totNumEl.textContent = totalSlides;
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Results: Urban vs. Rural Residency</h2> 
-<p style="color:var(--text-muted); margin-bottom:10px; font-size: 1.2rem;">Comparison of mean live births and miscarriages based on residency area.</p> 
-<div class="chart-legend"> 
-    <div class="legend-item"><div class="legend-color" style="background:var(--secondary);"></div> Mean Live Births</div> 
-    <div class="legend-item"><div class="legend-color" style="background:var(--accent-pink);"></div> Mean Miscarriages</div> 
-</div> 
-<div class="chart-wrapper"> 
-    <div class="chart-col" style="width: 25%;"> 
-        <div class="grouped-bars"> 
-            <div class="sub-bar live" style="height: 94%;"><span class="bar-value">Live: 3.0</span></div> 
-            <div class="sub-bar misc" style="height: 49%;"><span class="bar-value">Misc: 1.57</span></div> 
-        </div> 
-        <div class="bar-label">Rural (Village)</div> 
-    </div> 
-    <div class="chart-col" style="width: 25%;"> 
-        <div class="grouped-bars"> 
-            <div class="sub-bar live" style="height: 68%;"><span class="bar-value">Live: 2.2</span></div> 
-            <div class="sub-bar misc" style="height: 51%;"><span class="bar-value">Misc: 1.65</span></div> 
-        </div> 
-        <div class="bar-label">Urban (City)</div> 
-    </div> 
-</div> 
-</div> 
-</div> 
+slides.forEach((slide, i) => {
+  const dot = document.createElement('button');
+  dot.className = 'dot' + (i === 0 ? ' active' : '');
+  dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+  dot.addEventListener('click', () => goToSlide(i));
+  dotsWrap.appendChild(dot);
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Results: Impact of Physical Activity</h2> 
-<p style="color:var(--text-muted); margin-bottom:10px; font-size: 1.2rem;">Maternal physical activity levels correlated with pregnancy outcomes.</p> 
-<div class="chart-legend"> 
-    <div class="legend-item"><div class="legend-color" style="background:var(--secondary);"></div> Mean Live Births</div> 
-    <div class="legend-item"><div class="legend-color" style="background:var(--accent-pink);"></div> Mean Miscarriages</div> 
-</div> 
-<div class="chart-wrapper"> 
-    <div class="chart-col" style="width: 20%;"> 
-        <div class="grouped-bars"> 
-            <div class="sub-bar live" style="height: 98%;"><span class="bar-value">Live: 3.14</span></div> 
-            <div class="sub-bar misc" style="height: 51%;"><span class="bar-value">Misc: 1.64</span></div> 
-        </div> 
-        <div class="bar-label">Strong Activity</div> 
-    </div> 
-    <div class="chart-col" style="width: 20%;"> 
-        <div class="grouped-bars"> 
-            <div class="sub-bar live" style="height: 76%;"><span class="bar-value">Live: 2.46</span></div> 
-            <div class="sub-bar misc" style="height: 48%;"><span class="bar-value">Misc: 1.54</span></div> 
-        </div> 
-        <div class="bar-label">Normal Activity</div> 
-    </div> 
-    <div class="chart-col" style="width: 20%;"> 
-        <div class="grouped-bars"> 
-            <div class="sub-bar live" style="height: 70%;"><span class="bar-value">Live: 2.24</span></div> 
-            <div class="sub-bar misc" style="height: 56%;"><span class="bar-value">Misc: 1.80</span></div> 
-        </div> 
-        <div class="bar-label">Weak Activity</div> 
-    </div> 
-</div> 
-</div> 
-</div> 
+  const card = document.createElement('button');
+  card.className = 'overview-card' + (i === 0 ? ' active' : '');
+  card.innerHTML = `<span class="overview-num">Slide ${i + 1}</span><span class="overview-sec">${slide.dataset.section || ''}</span><span class="overview-title">${slide.dataset.title || ''}</span>`;
+  card.addEventListener('click', () => { closeModal('modal-overview'); goToSlide(i); });
+  overviewGrid.appendChild(card);
+});
 
-<div class="slide"> 
-<div class="content-box" style="justify-content:center;"> 
-<h1 style="font-size:2.8rem; margin-bottom:20px;">Discussion</h1> 
-<div class="grid-2"> 
-<div class="stat-box" style="background:white;"><h3 style="color:var(--primary); font-size:1.5rem;">High Miscarriage Rate</h3><p>The 56.3% recurrence rate emphasizes the silent burden of TORCH infections, specifically Rubella, in local communities.</p></div> 
-<div class="stat-box" style="background:white;"><h3 style="color:var(--primary); font-size:1.5rem;">Age Factor</h3><p>The mean age (27.7) falls perfectly within the prime reproductive window, making preconception care absolutely vital.</p></div> 
-</div> 
-</div> 
-</div> 
+const dots = Array.from(document.querySelectorAll('.dot'));
+const overviewCards = Array.from(document.querySelectorAll('.overview-card'));
 
-<div class="slide"> 
-<div class="content-box" style="justify-content:center;"> 
-<h1 style="font-size:2.8rem; margin-bottom:20px;">Material & Methods</h1> 
-<div class="grid-2"> 
-<div class="stat-box" style="background:white; align-items: start; text-align: left;"><h3 style="color:var(--primary); font-size:1.5rem;">Sample Analysis</h3><p>A cohort of 75 pregnant women with historical recurrent complications across Baghdad clinics was systematically integrated into our study protocols.</p></div> 
-<div class="stat-box" style="background:white; align-items: start; text-align: left;"><h3 style="color:var(--secondary); font-size:1.4rem;">Technical Workflow</h3><p>Venous blood extractions underwent standard centrifugation parameters to isolate clear test sera, processed using lateral flow immunoassay cassette diagnostic channels.</p></div> 
-</div> 
-</div> 
-</div> 
+function showSlide(index, updateHash = true) {
+  if (index >= totalSlides) currentIndex = 0;
+  else if (index < 0) currentIndex = totalSlides - 1;
+  else currentIndex = index;
 
-<div class="slide"> 
-<div class="content-box"> 
-<h2>Recommendations</h2> 
-<div class="grid-2"> 
-<div style="background:rgba(5, 150, 105, 0.05);padding:26px;border-radius:20px;border-left:5px solid var(--accent-green);"> 
-<h3 style="color:var(--accent-green); font-size:1.5rem;">1. Mandatory Screening</h3> 
-<p>Implement strict, compulsory pre-marital Rubella antibody (IgG/IgM) testing across all health centers.</p> 
-</div> 
-<div style="background:rgba(2, 132, 199, 0.05);padding:26px;border-radius:20px;border-left:5px solid var(--primary);"> 
-<h3 style="color:var(--primary); font-size:1.5rem;">2. Immunization</h3> 
-<p>Enhance the coverage of the MMR vaccine for women of childbearing age, ensuring immunity before conception.</p> 
-</div> 
-</div> 
-</div> 
-</div> 
+  slides.forEach((s, i) => s.classList.toggle('active', i === currentIndex));
+  const active = slides[currentIndex];
+  curNumEl.textContent = currentIndex + 1;
+  progressFill.style.width = (((currentIndex + 1) / totalSlides) * 100) + '%';
+  sectionNameEl.textContent = active.dataset.section || 'Deck';
+  shortTitleEl.textContent = active.dataset.title || '';
+  notesBody.textContent = active.dataset.note || 'لا توجد ملاحظات إضافية لهذه الشريحة.';
 
-<div class="slide"> 
-<div class="content-box" style="justify-content:center;text-align:center;"> 
-<h2 style="border:none;font-size:3.8rem;color:var(--primary);">Thank You For Listening!</h2> 
-<p style="color:var(--secondary);font-size:2.2rem;margin-top:16px;font-weight:bold;">Any Questions?</p> 
-<div style="margin-top:20px;color:var(--text-muted);font-size:1.3rem;">College of Health and Medical Technologies | Graduation Defense 2026</div> 
-<center><button class="btn-restart" onclick="goToStartSlide()">🔄 Restart Presentation</button></center>
-</div> 
-</div> 
+  dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+  overviewCards.forEach((c, i) => c.classList.toggle('active', i === currentIndex));
+  if (dots[currentIndex]) dots[currentIndex].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  if (updateHash && history.replaceState) history.replaceState(null, '', `#slide-${currentIndex + 1}`);
+}
 
-</div> 
+function nextSlide() { showSlide(currentIndex + 1); }
+function prevSlide() { showSlide(currentIndex - 1); }
+function goToSlide(n) { showSlide(n); }
 
-<div class="modal-overlay" id="modal-structure"> 
-<div class="modal-content"> 
-<button class="close-btn" onclick="closeModal('modal-structure')">✖</button> 
-<h2 style="color:var(--primary);border-bottom:none;margin-bottom:10px;">Glycoproteins E1 & E2</h2> 
-<div style="background:rgba(2, 132, 199, 0.05);padding:20px;border-radius:12px;margin-top:12px;border:1px solid rgba(2, 132, 199, 0.1);"> 
-<h3 style="color:var(--primary);">E1 Glycoprotein:</h3> 
-<p style="color:var(--text-main); font-size: 1.2rem;">The primary mediator for cell attachment. It contains the main antigenic determinants (epitopes) that our immune system recognizes. It is responsible for fusing the viral membrane with the host cell endosome.</p> 
-<h3 style="color:var(--accent-pink);margin-top:16px;">E2 Glycoprotein:</h3> 
-<p style="color:var(--text-main); font-size: 1.2rem;">Works in tandem with E1. It spans the viral membrane and interacts directly with the internal Capsid (C) protein to hold the virus structure together.</p> 
-</div> 
-</div> 
-</div> 
+// Interactive Gestational Risk Slider
+const riskSlider = document.getElementById('risk-slider');
+function updateRiskSlider() {
+  const w = parseInt(riskSlider.value, 10);
+  document.getElementById('week-readout').textContent = `Week ${w}`;
+  const badge = document.getElementById('risk-badge');
+  const pct = document.getElementById('risk-pct');
+  const organs = document.getElementById('risk-organs');
 
-<div class="modal-overlay" id="modal-lab"> 
-<div class="modal-content"> 
-<button class="close-btn" onclick="closeModal('modal-lab')">✖</button> 
-<h2 style="color:var(--primary);border-bottom:none;margin-bottom:10px;">Cassette Result Interpretation</h2> 
-<div style="background:white;color:black;padding:22px;border-radius:12px;margin-top:12px;border:1px solid #e2e8f0;"> 
-<div style="border-left:5px solid #22c55e;padding-left:15px;margin-bottom:16px;"> 
-<h3 style="color:#16a34a;margin:0 0 5px 0;">Past Infection / Immunity (IgG +)</h3> 
-<p style="margin:0;font-size:1.1rem;color:var(--text-main);">Two lines appear: One at Control (C) and one at Test (IgG). The mother is immune.</p> 
-</div> 
-<div style="border-left:5px solid #ef4444;padding-left:15px;margin-bottom:16px;"> 
-<h3 style="color:#dc2626;margin:0 0 5px 0;">Acute / Active Infection (IgM +)</h3> 
-<p style="margin:0;font-size:1.1rem;color:var(--text-main);">Two lines appear: One at Control (C) and one at Test (IgM). High danger to the fetus.</p> 
-</div> 
-<div style="border-left:5px solid #64748b;padding-left:15px;"> 
-<h3 style="color:#475569;margin:0 0 5px 0;">Negative (No Immunity)</h3> 
-<p style="margin:0;font-size:1.1rem;color:var(--text-main);">Only the Control (C) line appears. The mother is susceptible and needs vaccination postpartum.</p> 
-</div> 
-</div> 
-</div> 
-</div> 
+  if (w <= 10) {
+    badge.className = 'risk-badge high'; badge.textContent = 'CRITICAL RISK';
+    pct.style.color = 'var(--rose)'; pct.textContent = 'Up to 90%';
+    organs.innerHTML = '<strong>Primary Vulnerabilities:</strong> Multiple CRS defects (PDA heart defect, cataracts, deafness, microcephaly), miscarriage, or stillbirth.';
+  } else if (w <= 12) {
+    badge.className = 'risk-badge high'; badge.textContent = 'VERY HIGH RISK';
+    pct.style.color = 'var(--rose)'; pct.textContent = '~50% – 90%';
+    organs.innerHTML = '<strong>Primary Vulnerabilities:</strong> Severe risk of sensorineural deafness, congenital cataracts, and cardiac anomalies.';
+  } else if (w <= 16) {
+    badge.className = 'risk-badge mod'; badge.textContent = 'MODERATE RISK';
+    pct.style.color = 'var(--amber)'; pct.textContent = '~20% – 35%';
+    organs.innerHTML = '<strong>Primary Vulnerabilities:</strong> Primarily isolated <strong>sensorineural hearing loss</strong>; structural heart/eye defects become uncommon.';
+  } else if (w <= 20) {
+    badge.className = 'risk-badge mod'; badge.textContent = 'LOW–MODERATE';
+    pct.style.color = 'var(--amber)'; pct.textContent = 'Rare (<10%)';
+    organs.innerHTML = '<strong>Primary Vulnerabilities:</strong> Occasional late hearing impairment; requires careful fetal and neonatal monitoring.';
+  } else {
+    badge.className = 'risk-badge low'; badge.textContent = 'MINIMAL CRS RISK';
+    pct.style.color = 'var(--emerald)'; pct.textContent = 'Very Low';
+    organs.innerHTML = '<strong>Primary Vulnerabilities:</strong> Classic CRS anomalies are extremely rare after week 20, though infants may still shed virus postnatally.';
+  }
+}
+riskSlider.addEventListener('input', updateRiskSlider);
+updateRiskSlider();
 
-<script> 
-let currentSlideIndex = 0; 
-const slides = document.querySelectorAll('.slide'); 
-const totalSlidesCount = slides.length; 
+// Presenter Notes
+function toggleNotes() {
+  const open = notesDrawer.classList.toggle('open');
+  btnNotes.classList.toggle('active-state', open);
+}
 
-document.getElementById('total-slides-num').innerText = totalSlidesCount;
+// Defense Timer
+let timerSec = 0, timerInt = null;
+const timerBtn = document.getElementById('timer-btn');
+const timerDisplay = document.getElementById('timer-display');
+function renderTimer() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+  const s = String(timerSec % 60).padStart(2, '0');
+  timerDisplay.textContent = `${m}:${s}`;
+}
+function toggleTimer() {
+  if (timerInt) {
+    clearInterval(timerInt); timerInt = null;
+    timerBtn.classList.remove('running');
+  } else {
+    timerBtn.classList.add('running');
+    timerInt = setInterval(() => { timerSec++; renderTimer(); }, 1000);
+  }
+}
+timerBtn.addEventListener('dblclick', () => {
+  if (timerInt) { clearInterval(timerInt); timerInt = null; timerBtn.classList.remove('running'); }
+  timerSec = 0; renderTimer(); showToast('Timer reset');
+});
 
-const dotsContainer = document.getElementById('dots-container'); 
-for (let i = 0; i < totalSlidesCount; i++) { 
-  const d = document.createElement('div'); 
-  d.className = 'dot' + (i === 0 ? ' active' : ''); 
-  d.onclick = () => goToSlide(i); 
-  dotsContainer.appendChild(d); 
-} 
+// Modals
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function openOverview() { openModal('modal-overview'); }
+function openLightbox(src, caption) {
+  const img = document.getElementById('lightbox-img');
+  img.src = src; img.alt = caption;
+  document.getElementById('lightbox-caption').textContent = caption;
+  openModal('modal-lightbox');
+}
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); }));
 
-function showSlide(index) {
-  slides.forEach(s => s.style.display = 'none');
-  slides.forEach(s => s.classList.remove('active'));
-  
-  if (index >= totalSlidesCount) currentSlideIndex = 0; 
-  else if (index < 0) currentSlideIndex = totalSlidesCount - 1; 
-  else currentSlideIndex = index;
-  
-  slides[currentSlideIndex].style.display = 'flex';
-  slides[currentSlideIndex].classList.add('active');
-  
-  document.getElementById('current-slide-num').innerText = currentSlideIndex + 1;
-  document.getElementById('progress-bar').style.width = ((currentSlideIndex + 1) / totalSlidesCount) * 100 + '%';
+// Cassette Simulator
+const cassetteStates = {
+  igg: { g: true, m: false, title: 'Past Infection / Immunity (IgG +)', color: 'var(--emerald)', desc: 'Lines appear at <strong>Control (C)</strong> and <strong>IgG (G)</strong> — indicates past exposure or MMR vaccination.', action: 'Clinical status: Mother is immune; low fetal risk.', barClass: 'emerald' },
+  igm: { g: false, m: true, title: 'Acute / Active Infection (IgM +)', color: 'var(--rose)', desc: 'Lines appear at <strong>Control (C)</strong> and <strong>IgM (M)</strong> — suggests acute primary Rubella infection.', action: 'Clinical status: High fetal danger — confirm with IgG Avidity / RT-PCR.', barClass: 'rose' },
+  both: { g: true, m: true, title: 'Recent Infection / Both (IgG+ & IgM+)', color: 'var(--amber)', desc: 'All three lines appear: <strong>C</strong>, <strong>G</strong>, and <strong>M</strong> — possible recent seroconversion or false-positive IgM.', action: 'Clinical status: Perform IgG Avidity testing to date infection.', barClass: 'amber' },
+  neg: { g: false, m: false, title: 'Negative (No Immunity)', color: 'var(--slate-700)', desc: 'Only the <strong>Control (C)</strong> line appears. No IgG or IgM antibodies detected.', action: 'Clinical status: Susceptible — recommend postpartum MMR vaccination.', barClass: '' }
+};
+function setCassetteState(state, btn) {
+  const cfg = cassetteStates[state];
+  document.querySelectorAll('.sim-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('band-g').classList.toggle('visible', cfg.g);
+  document.getElementById('band-m').classList.toggle('visible', cfg.m);
+  const t = document.getElementById('sim-title'); t.textContent = cfg.title; t.style.color = cfg.color;
+  document.getElementById('sim-desc').innerHTML = cfg.desc;
+  const a = document.getElementById('sim-action'); a.textContent = cfg.action;
+  a.className = 'insight-bar' + (cfg.barClass ? ' ' + cfg.barClass : '');
+}
 
-  document.querySelectorAll('.dot').forEach((d, i) => {
-    d.classList.toggle('active', i === currentSlideIndex);
+// Quick 3-Question Review Quiz
+const quizData = [
+  {
+    q: 'What is the current official ICTV family classification for Rubella virus?',
+    opts: ['Togaviridae', 'Matonaviridae', 'Flaviviridae'],
+    ans: 1,
+    exp: 'Reclassified in 2018 by ICTV into family Matonaviridae, genus Rubivirus (Rubivirus rubellae).'
+  },
+  {
+    q: 'If a woman contracts Rubella in the first 10–12 weeks of pregnancy, what is the fetal risk?',
+    opts: ['Under 10%', 'Around 30%', 'Up to 90%'],
+    ans: 2,
+    exp: 'WHO and CDC report up to a 90% chance of vertical transmission and severe CRS defects in early pregnancy.'
+  },
+  {
+    q: 'Which statement about the MMR vaccine during pregnancy is correct?',
+    opts: ['Safe in all trimesters', 'Contraindicated; avoid pregnancy for 28 days', 'Only given with IgM+ results'],
+    ans: 1,
+    exp: 'MMR is a live-attenuated vaccine strictly contraindicated during pregnancy; delay conception for 28 days after vaccination.'
+  }
+];
+let quizIdx = 0;
+function openQuiz() { quizIdx = 0; renderQuiz(); openModal('modal-quiz'); }
+function renderQuiz() {
+  const item = quizData[quizIdx];
+  document.getElementById('quiz-progress').textContent = `Question ${quizIdx + 1} of ${quizData.length}`;
+  document.getElementById('quiz-q').textContent = item.q;
+  document.getElementById('quiz-exp').textContent = '';
+  document.getElementById('quiz-next').style.display = 'none';
+  const wrap = document.getElementById('quiz-opts');
+  wrap.innerHTML = '';
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'quiz-opt';
+    b.textContent = opt;
+    b.onclick = () => {
+      wrap.querySelectorAll('.quiz-opt').forEach((el, j) => {
+        el.disabled = true;
+        if (j === item.ans) el.classList.add('correct');
+        else if (j === i) el.classList.add('wrong');
+      });
+      document.getElementById('quiz-exp').textContent = item.exp;
+      const nb = document.getElementById('quiz-next');
+      nb.textContent = quizIdx < quizData.length - 1 ? 'Next Question →' : 'Close Review';
+      nb.style.display = 'inline-flex';
+    };
+    wrap.appendChild(b);
   });
 }
-
-function nextSlide() { 
-  nextSlideAction();
-} 
-function prevSlide() { 
-  prevSlideAction();
-} 
-function nextSlideAction() {
-  currentSlideIndex++; 
-  showSlide(currentSlideIndex);
-}
-function prevSlideAction() {
-  currentSlideIndex--; 
-  showSlide(currentSlideIndex);
-}
-function goToSlide(n) { 
-  currentSlideIndex = n; 
-  showSlide(currentSlideIndex); 
-} 
-function goToStartSlide() {
-  currentSlideIndex = 0;
-  showSlide(currentSlideIndex);
+function nextQuiz() {
+  if (quizIdx < quizData.length - 1) { quizIdx++; renderQuiz(); }
+  else closeModal('modal-quiz');
 }
 
-function openModal(id) { document.getElementById(id).classList.add('active'); } 
-function closeModal(id) { document.getElementById(id).classList.remove('active'); } 
+// Utilities
+let toastTimer;
+function showToast(msg, ms = 2200) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => showToast('Fullscreen unavailable'));
+  else document.exitFullscreen();
+}
+function printDeck() { showToast('Preparing printable PDF...'); setTimeout(() => window.print(), 280); }
+function sharePresentation() {
+  const url = window.location.href;
+  if (navigator.share) navigator.share({ title: 'Rubella Research Defense 2026', url }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('Link copied')).catch(() => showToast('Copy URL from address bar'));
+}
 
-function showToast(msg, ms = 2500) { 
-  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); 
-  setTimeout(() => t.classList.remove('show'), ms); 
-} 
-function toggleFullscreen() { 
-  if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => showToast('Fullscreen not available')); } 
-  else { document.exitFullscreen(); } 
-} 
-function printSlide() { showToast('🖨 Opening print dialog...'); setTimeout(() => window.print(), 500); } 
-function sharePresentation() { 
-  if (navigator.share) { navigator.share({ title: 'Rubella Research Defense 2026', text: 'Interactive presentation on Rubella virus prevention during pregnancy.', url: window.location.href }); } 
-  else { navigator.clipboard.writeText(window.location.href).then(() => showToast('🔗 Link copied!')).catch(() => showToast('Copy the URL from your browser')); } 
-} 
+// Keyboard Shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    notesDrawer.classList.remove('open'); btnNotes.classList.remove('active-state');
+    return;
+  }
+  if (document.querySelector('.modal-overlay.active')) return;
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  else if (e.key === 'Home') goToSlide(0);
+  else if (e.key === 'End') goToSlide(totalSlides - 1);
+  else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  else if (e.key === 'g' || e.key === 'G') openOverview();
+  else if (e.key === 'n' || e.key === 'N') toggleNotes();
+});
 
-document.getElementById('presentation-container').addEventListener('click', function(e) { 
-  if (e.target.tagName !== 'BUTTON' && !e.target.closest('button') && !e.target.closest('.modal-content') && !e.target.classList.contains('bar') && !e.target.classList.contains('sub-bar')) 
-    nextSlideAction(); 
-}); 
+// Touch Swipe
+let sx = 0, sy = 0;
+document.getElementById('deck').addEventListener('touchstart', e => { sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY; }, { passive: true });
+document.getElementById('deck').addEventListener('touchend', e => {
+  if (document.querySelector('.modal-overlay.active') || e.target.closest('input')) return;
+  const dx = e.changedTouches[0].screenX - sx, dy = e.changedTouches[0].screenY - sy;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) dx < 0 ? nextSlide() : prevSlide();
+}, { passive: true });
 
-document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', function(e) { 
-  if (e.target === this) this.classList.remove('active'); 
-})); 
-
-document.addEventListener('keydown', e => { 
-  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlideAction(); } 
-  if (e.key === 'ArrowLeft') prevSlideAction(); 
-  if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); 
-}); 
-
-showSlide(currentSlideIndex); 
-</script> 
-</body> 
+// Hash Sync
+function syncSlideFromHash() {
+  const m = window.location.hash.match(/^#slide-(\d+)$/);
+  if (m) { const n = parseInt(m[1], 10) - 1; if (n >= 0 && n < totalSlides && n !== currentIndex) showSlide(n, false); }
+}
+const initM = window.location.hash.match(/^#slide-(\d+)$/);
+if (initM) { const n = parseInt(initM[1], 10) - 1; if (n >= 0 && n < totalSlides) currentIndex = n; }
+window.addEventListener('hashchange', syncSlideFromHash);
+showSlide(currentIndex, false);
+</script>
+</body>
 </html>
