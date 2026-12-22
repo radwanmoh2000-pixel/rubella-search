@@ -491,26 +491,121 @@ ul.clean-list.emerald li::before { background: var(--emerald); }
 .bar {
   width: 68%; max-width: 68px; border-radius: 8px 8px 0 0; background: var(--primary);
   position: relative; display: flex; justify-content: center; height: 0;
-  transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+  transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer; border: none; padding: 0;
 }
 .bar.grouped { width: 44%; max-width: 54px; }
 .bar.peak, .bar.rose { background: var(--rose); }
 .bar.teal { background: var(--secondary); }
-.bar:hover { filter: brightness(1.08); }
+.bar:hover { filter: brightness(1.09); transform: translateY(-2px); }
+.bar.revealed {
+  box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.28);
+  filter: brightness(1.06);
+}
+.bar.peak.revealed, .bar.rose.revealed { box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.32); }
+.bar.teal.revealed { box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.3); }
 .slide.active .bar { height: var(--bar-h); }
 .bar-val {
-  position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%);
-  font-size: 0.84rem; font-weight: 700; color: var(--slate-900); white-space: nowrap; text-align: center; line-height: 1.2;
+  position: absolute; bottom: calc(100% + 10px); left: 50%;
+  transform: translateX(-50%) translateY(6px) scale(0.92);
+  font-size: 0.84rem; font-weight: 700; color: #ffffff;
+  background: var(--slate-900); padding: 6px 11px; border-radius: 8px;
+  white-space: nowrap; text-align: center; line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  opacity: 0; pointer-events: none;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 12;
 }
-.bar-val .sub-pct { display: block; font-size: 0.74rem; font-weight: 600; color: var(--slate-500); }
-.bar.peak .bar-val { color: var(--rose); }
+.bar-val::after {
+  content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent; border-top-color: var(--slate-900);
+}
+.bar-val .sub-pct { display: block; font-size: 0.72rem; font-weight: 600; color: #cbd5e1; }
+.bar.peak .bar-val, .bar.rose .bar-val { background: var(--rose); }
+.bar.peak .bar-val::after, .bar.rose .bar-val::after { border-top-color: var(--rose); }
+.bar.peak .bar-val .sub-pct, .bar.rose .bar-val .sub-pct { color: #ffe4e6; }
+.bar.teal .bar-val { background: var(--secondary); }
+.bar.teal .bar-val::after { border-top-color: var(--secondary); }
+.bar.teal .bar-val .sub-pct { color: #ccfbf1; }
+
+.bar:hover .bar-val,
+.bar.revealed .bar-val,
+.chart-area.show-all .bar .bar-val {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
 .bar-label {
   position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
   font-size: 0.88rem; font-weight: 700; color: var(--slate-700); white-space: nowrap; text-align: center;
 }
 .bar-label.peak { color: var(--rose); }
 .bar-label small { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.chart-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 6px;
+}
+.chart-hint { font-size: 0.82rem; font-weight: 600; color: var(--slate-500); }
+.toggle-vals-btn {
+  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--slate-300);
+  background: var(--surface); color: var(--slate-700); font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.toggle-vals-btn:hover { border-color: var(--primary); color: var(--primary); }
+.toggle-vals-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.diff-readout {
+  margin-top: 18px; padding: 12px 16px; border-radius: var(--radius-sm);
+  background: var(--slate-100); border: 1px dashed var(--slate-300);
+  color: var(--slate-700); font-size: 0.92rem; font-weight: 600; line-height: 1.45;
+  min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  transition: all 0.25s ease;
+}
+.diff-readout.active-diff {
+  background: #f0f9ff; border-style: solid; border-color: #bae6fd; color: var(--primary-dark);
+}
+.diff-readout.rose-diff {
+  background: var(--rose-light); border-style: solid; border-color: #fecdd3; color: #9f1239;
+}
+.diff-badge {
+  background: #ffffff; border: 1px solid rgba(3,105,161,0.22); color: var(--primary);
+  padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; white-space: nowrap;
+}
+.diff-readout.rose-diff .diff-badge { border-color: rgba(190,18,60,0.25); color: var(--rose); }
+
+/* Differential Diagnosis & Clinical Algorithm */
+.ddx-tabs, .algo-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ddx-tab, .algo-tab {
+  padding: 8px 15px; border-radius: 999px; border: 1px solid var(--slate-300);
+  background: var(--surface); color: var(--slate-700); font-size: 0.86rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.ddx-tab:hover, .algo-tab:hover { border-color: var(--primary); color: var(--primary); }
+.ddx-tab.active, .algo-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.algo-tab.active[data-algo="acute"] { background: var(--rose); border-color: var(--rose); }
+.algo-tab.active[data-algo="immune"] { background: var(--emerald); border-color: var(--emerald); }
+.algo-tab.active[data-algo="nonimmune"] { background: var(--amber); border-color: var(--amber); }
+
+.ddx-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 4px; }
+.ddx-table th, .ddx-table td { padding: 10px 12px; border-bottom: 1px solid var(--slate-200); text-align: left; }
+.ddx-table th { font-weight: 700; color: var(--slate-600); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--slate-50); }
+.ddx-table tr.highlight-row td { background: #f0f9ff; font-weight: 600; color: var(--slate-900); }
+.ddx-table tr.highlight-row td:first-child { color: var(--primary); }
+
+.algo-flow {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px;
+}
+.algo-step {
+  background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md);
+  padding: 18px; position: relative;
+}
+.algo-step .step-tag {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--primary); margin-bottom: 6px; display: block;
+}
+.algo-step.rose .step-tag { color: var(--rose); }
+.algo-step.emerald .step-tag { color: var(--emerald); }
+.algo-step.amber .step-tag { color: var(--amber); }
 
 /* Donut */
 .donut-wrap { position: relative; width: 184px; height: 184px; margin: 0 auto; }
@@ -763,12 +858,18 @@ ul.clean-list.emerald li::before { background: var(--emerald); }
 @media print {
   @page { size: landscape; margin: 10mm; }
   html, body { overflow: visible !important; height: auto !important; background: #fff !important; }
-  #progress-track, #chrome-header, #bottom-nav, #toast, #notes-drawer, .modal-overlay, .zoom-hint { display: none !important; }
+  #progress-track, #chrome-header, #bottom-nav, #toast, #notes-drawer, .modal-overlay, .zoom-hint, .chart-toolbar { display: none !important; }
   .slide { position: relative !important; display: flex !important; inset: auto !important; padding: 0 !important; page-break-after: always; break-after: page; min-height: 185mm; align-items: stretch; }
   .slide:last-child { page-break-after: auto; break-after: auto; }
   .content-box { box-shadow: none !important; border: 1px solid #cbd5e1 !important; max-width: 100% !important; min-height: 180mm !important; overflow: visible !important; animation: none !important; }
   .bar { height: var(--bar-h) !important; transition: none !important; }
+  .bar-val { opacity: 1 !important; transform: translateX(-50%) translateY(0) scale(1) !important; }
   .donut-seg { stroke-dasharray: 283 503 !important; transition: none !important; }
+}
+@media (max-width: 900px) {
+  .algo-flow { grid-template-columns: 1fr; }
+  .ddx-table { font-size: 0.78rem; }
+  .ddx-table th, .ddx-table td { padding: 7px 6px; }
 }
 </style>
 </head>
@@ -789,7 +890,7 @@ ul.clean-list.emerald li::before { background: var(--emerald); }
     </button>
   </div>
   <div class="pill" id="slide-counter" aria-live="polite">
-    <span id="cur-num">1</span> / <span id="tot-num">24</span>
+    <span id="cur-num">1</span> / <span id="tot-num">27</span>
   </div>
   <div class="header-group">
     <button class="tool-btn" id="btn-notes" onclick="toggleNotes()" title="Arabic Presenter Notes (N)" aria-label="Toggle presenter notes">
@@ -843,7 +944,7 @@ ul.clean-list.emerald li::before { background: var(--emerald); }
       </div>
       <div style="margin-top:22px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="nextSlide()">Start Defense →</button>
-        <button class="btn btn-outline" onclick="openOverview()">24 Slides Overview</button>
+        <button class="btn btn-outline" onclick="openOverview()">27 Slides Overview</button>
         <button class="btn btn-outline" onclick="toggleNotes()">ملاحظات الإلقاء (N)</button>
       </div>
     </div>
@@ -1244,6 +1345,75 @@ ul.clean-list.emerald li::before { background: var(--emerald); }
     </div>
   </section>
 
+  <!-- NEW SLIDE: DIFFERENTIAL DIAGNOSIS -->
+  <section class="slide" data-section="Clinical" data-title="Differential Diagnosis"
+    data-note="لجان المناقشة تحب سؤال: كيف تفرق بين الحصبة الألمانية والحصبة العادية أو البارفوفيروس؟ انقر على كل مرض لتمييزه مباشرةً: العقد اللمفاوية خلف الأذن تميز الروبيلا، وبقع كوبليك تميز الحصبة.">
+    <div class="content-box">
+      <div class="eyebrow">Interactive Comparison • Clinical Precision</div>
+      <h2>Differential Diagnosis of Rash Illnesses</h2>
+      <div class="ddx-tabs" role="tablist" aria-label="Select illness to highlight">
+        <button class="ddx-tab active" onclick="highlightDdx('rubella', this)">Rubella (German Measles)</button>
+        <button class="ddx-tab" onclick="highlightDdx('measles', this)">Measles (Rubeola)</button>
+        <button class="ddx-tab" onclick="highlightDdx('parvo', this)">Parvovirus B19</button>
+        <button class="ddx-tab" onclick="highlightDdx('roseola', this)">Roseola (HHV-6)</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ddx-table">
+          <thead>
+            <tr><th>Condition</th><th>Fever</th><th>Key Clue</th><th>Rash Duration</th><th>Pregnancy Risk</th></tr>
+          </thead>
+          <tbody>
+            <tr data-ddx="rubella" class="highlight-row">
+              <td>Rubella</td><td>Low (&lt;39°C)</td><td>Postauricular lymphadenopathy</td><td>1–3 days</td><td>Severe CRS (up to 90%)</td>
+            </tr>
+            <tr data-ddx="measles">
+              <td>Measles</td><td>High (&gt;39°C)</td><td>Koplik spots + 3 C's (cough, coryza, conjunctivitis)</td><td>4–7 days</td><td>Miscarriage / preterm birth</td>
+            </tr>
+            <tr data-ddx="parvo">
+              <td>Parvovirus B19</td><td>Mild / None</td><td>“Slapped cheek” facial rash</td><td>7–10 days</td><td>Fetal anemia / hydrops</td>
+            </tr>
+            <tr data-ddx="roseola">
+              <td>Roseola (HHV-6)</td><td>Very High (3–5 d)</td><td>Rash appears <em>after</em> fever drops</td><td>1–2 days</td><td>Rare maternal concern</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="insight-bar" id="ddx-note" style="margin-top:16px;"><strong>Rubella Hallmark:</strong> Mild fever + <strong>swollen lymph nodes behind the ears</strong> distinguishes it clinically from Measles (no Koplik spots).</div>
+    </div>
+  </section>
+
+  <!-- NEW SLIDE: EXPOSURE MANAGEMENT ALGORITHM -->
+  <section class="slide" data-section="Clinical" data-title="Exposure Algorithm"
+    data-note="هذا المسار العملي يجيب عن السؤال الذهبي: ماذا نفعل لو قالت سيدة حامل إنها خالطت شخصاً مصاباً بالحصبة الألمانية؟ اختر السيناريو ليرى الجميع الخطوات المتتابعة بوضوح.">
+    <div class="content-box">
+      <div class="eyebrow">Interactive Decision Tree • Clinical Management</div>
+      <h2>Management After Maternal Exposure</h2>
+      <div class="algo-tabs" role="tablist" aria-label="Select maternal serology scenario">
+        <button class="algo-tab active" data-algo="immune" onclick="setAlgo('immune', this)">Immune (IgG+ / IgM−)</button>
+        <button class="algo-tab" data-algo="nonimmune" onclick="setAlgo('nonimmune', this)">Susceptible (IgG− / IgM−)</button>
+        <button class="algo-tab" data-algo="acute" onclick="setAlgo('acute', this)">Suspected Acute (IgM+)</button>
+      </div>
+      <div class="algo-flow" id="algo-flow">
+        <div class="algo-step emerald">
+          <span class="step-tag">Step 1 • Result</span>
+          <h3>Confirm Immunity</h3>
+          <p style="font-size:0.9rem;">Positive IgG with negative IgM confirms past infection or prior MMR vaccination.</p>
+        </div>
+        <div class="algo-step emerald">
+          <span class="step-tag">Step 2 • Counseling</span>
+          <h3>Reassure Patient</h3>
+          <p style="font-size:0.9rem;">Risk of vertical transmission and CRS to the fetus is extremely low.</p>
+        </div>
+        <div class="algo-step emerald">
+          <span class="step-tag">Step 3 • Follow-Up</span>
+          <h3>Routine Care</h3>
+          <p style="font-size:0.9rem;">Continue standard antenatal checkups; no extra Rubella intervention needed.</p>
+        </div>
+      </div>
+      <div class="source-tag" style="margin-top:16px;">Adapted from <a href="https://www.cdc.gov/rubella/hcp/clinical-overview/index.html" target="_blank" rel="noopener">CDC Clinical Management Guidance</a> &amp; <a href="https://www.who.int/publications/m/item/vaccine-preventable-diseases-surveillance-standards-crs" target="_blank" rel="noopener">WHO CRS Standards</a></div>
+    </div>
+  </section>
+
   <!-- SLIDE 14: TREATMENT -->
   <section class="slide" data-section="Clinical" data-title="Treatment"
     data-note="تذكير مختصر: لا يوجد دواء مضاد للفيروس، العلاج داعم فقط (باراسيتامول للحرارة وآمن للحامل، مضاد هيستامين للحكة، وعزل أسبوع بعد ظهور الطفح).">
@@ -1409,106 +1579,135 @@ ul.clean-list.emerald li::before { background: var(--emerald); }
     </div>
   </section>
 
-  <!-- SLIDE 19: RESULTS — AGE GROUP -->
+  <!-- SLIDE 21: RESULTS — AGE GROUP (INTERACTIVE) -->
   <section class="slide" data-section="Results" data-title="By Age Group"
-    data-note="أعلى نسبة إجهاض سُجلت في الفئة العمرية 22–27 سنة (28 حالة)، وهو ما يتطابق مع ذروة النشاط الإنجابي للمرأة.">
+    data-note="اضغط على أي عمود أمام اللجنة لإظهار الرقم والنسبة والمقارنة الفورية مع أعلى فئة عمرية (22–27 سنة: 28 حالة)! يمكنك أيضاً الضغط على زر Show All لإظهار الكل دفعة واحدة.">
     <div class="content-box">
-      <div class="eyebrow">Results — 2 of 4</div>
-      <h2>Miscarriage Distribution by Age Group</h2>
-      <div class="chart-area">
+      <div class="eyebrow">Results — 2 of 4 • Interactive Chart</div>
+      <div class="chart-toolbar">
+        <h2 style="margin-bottom:0;border:none;padding-bottom:0;">Miscarriage Distribution by Age Group</h2>
+        <button class="toggle-vals-btn" onclick="toggleChartValues('chart-age', this)">Show All Numbers</button>
+      </div>
+      <div class="chart-hint" style="margin-bottom:4px;">Hover or click any bar to reveal its value and compare against the peak (22–27).</div>
+      <div class="chart-area" id="chart-age">
         <div class="chart-col">
-          <div class="bar" style="--bar-h:36%;"><span class="bar-val">10<span class="sub-pct">21.7%</span></span></div>
+          <button type="button" class="bar" style="--bar-h:36%;" data-chart="age" data-label="16–21" data-cases="10" data-pct="21.7" onclick="revealBar(this)">
+            <span class="bar-val">10<span class="sub-pct">21.7%</span></span>
+          </button>
           <div class="bar-label">16 – 21</div>
         </div>
         <div class="chart-col">
-          <div class="bar peak" style="--bar-h:100%;"><span class="bar-val">28<span class="sub-pct" style="color:var(--rose);">75.4%</span></span></div>
+          <button type="button" class="bar peak" style="--bar-h:100%;" data-chart="age" data-label="22–27 (Peak)" data-cases="28" data-pct="75.4" onclick="revealBar(this)">
+            <span class="bar-val">28<span class="sub-pct">75.4%</span></span>
+          </button>
           <div class="bar-label peak">22 – 27<small>Peak</small></div>
         </div>
         <div class="chart-col">
-          <div class="bar" style="--bar-h:57%;"><span class="bar-val">16<span class="sub-pct">42.0%</span></span></div>
+          <button type="button" class="bar" style="--bar-h:57%;" data-chart="age" data-label="28–33" data-cases="16" data-pct="42.0" onclick="revealBar(this)">
+            <span class="bar-val">16<span class="sub-pct">42.0%</span></span>
+          </button>
           <div class="bar-label">28 – 33</div>
         </div>
         <div class="chart-col">
-          <div class="bar" style="--bar-h:25%;"><span class="bar-val">7<span class="sub-pct">17.4%</span></span></div>
+          <button type="button" class="bar" style="--bar-h:25%;" data-chart="age" data-label="34–39" data-cases="7" data-pct="17.4" onclick="revealBar(this)">
+            <span class="bar-val">7<span class="sub-pct">17.4%</span></span>
+          </button>
           <div class="bar-label">34 – 39</div>
         </div>
         <div class="chart-col">
-          <div class="bar" style="--bar-h:18%;"><span class="bar-val">5<span class="sub-pct">15.9%</span></span></div>
+          <button type="button" class="bar" style="--bar-h:18%;" data-chart="age" data-label="40–46" data-cases="5" data-pct="15.9" onclick="revealBar(this)">
+            <span class="bar-val">5<span class="sub-pct">15.9%</span></span>
+          </button>
           <div class="bar-label">40 – 46</div>
         </div>
       </div>
-      <div class="insight-bar rose" style="margin-top:24px;"><strong>Peak Incidence:</strong> Ages <strong>22–27</strong> recorded the highest burden (28 cases, 75.4%), matching peak reproductive years.</div>
+      <div class="diff-readout" id="diff-age">
+        <span>Click any age group bar above to reveal exact counts and difference vs. peak.</span>
+        <span class="diff-badge">Interactive</span>
+      </div>
     </div>
   </section>
 
-  <!-- SLIDE 20: RESULTS — RESIDENCY -->
+  <!-- SLIDE 22: RESULTS — RESIDENCY (INTERACTIVE) -->
   <section class="slide" data-section="Results" data-title="Urban vs Rural"
-    data-note="في الريف كان متوسط الولادات الحية أعلى (3.0 مقابل 2.2)، بينما كان متوسط الإجهاض أعلى بشكل طفيف في المدينة (1.65 مقابل 1.57).">
+    data-note="اضغط على أي عمود لإظهار الرقم والفرق الدقيق بين الريف والمدينة! مثلاً الولادات الحية بالريف أعلى بـ 0.80 (+36.4%) بينما الإجهاض بالمدينة أعلى بـ 0.08.">
     <div class="content-box">
-      <div class="eyebrow">Results — 3 of 4</div>
-      <h2>Urban vs. Rural Residency</h2>
-      <div class="chart-legend">
+      <div class="eyebrow">Results — 3 of 4 • Interactive Chart</div>
+      <div class="chart-toolbar">
+        <h2 style="margin-bottom:0;border:none;padding-bottom:0;">Urban vs. Rural Residency</h2>
+        <button class="toggle-vals-btn" onclick="toggleChartValues('chart-residency', this)">Show All Numbers</button>
+      </div>
+      <div class="chart-legend" style="margin-top:6px;">
         <div class="legend-item"><span class="legend-swatch" style="background:var(--secondary);"></span>Mean Live Births</div>
         <div class="legend-item"><span class="legend-swatch" style="background:var(--rose);"></span>Mean Miscarriages</div>
       </div>
-      <div class="chart-area" style="justify-content:center;gap:64px;">
+      <div class="chart-area" id="chart-residency" style="justify-content:center;gap:64px;">
         <div class="chart-col" style="max-width:200px;">
           <div class="bar-group">
-            <div class="bar grouped teal" style="--bar-h:95%;"><span class="bar-val">3.00</span></div>
-            <div class="bar grouped rose" style="--bar-h:50%;"><span class="bar-val">1.57</span></div>
+            <button type="button" class="bar grouped teal" style="--bar-h:95%;" data-chart="residency" data-group="Rural" data-metric="Live Births" data-val="3.00" data-other="2.20" data-other-label="Urban" onclick="revealBar(this)"><span class="bar-val">3.00</span></button>
+            <button type="button" class="bar grouped rose" style="--bar-h:50%;" data-chart="residency" data-group="Rural" data-metric="Miscarriages" data-val="1.57" data-other="1.65" data-other-label="Urban" onclick="revealBar(this)"><span class="bar-val">1.57</span></button>
           </div>
           <div class="bar-label">Rural (Village)</div>
         </div>
         <div class="chart-col" style="max-width:200px;">
           <div class="bar-group">
-            <div class="bar grouped teal" style="--bar-h:70%;"><span class="bar-val">2.20</span></div>
-            <div class="bar grouped rose" style="--bar-h:52%;"><span class="bar-val">1.65</span></div>
+            <button type="button" class="bar grouped teal" style="--bar-h:70%;" data-chart="residency" data-group="Urban" data-metric="Live Births" data-val="2.20" data-other="3.00" data-other-label="Rural" onclick="revealBar(this)"><span class="bar-val">2.20</span></button>
+            <button type="button" class="bar grouped rose" style="--bar-h:52%;" data-chart="residency" data-group="Urban" data-metric="Miscarriages" data-val="1.65" data-other="1.57" data-other-label="Rural" onclick="revealBar(this)"><span class="bar-val">1.65</span></button>
           </div>
           <div class="bar-label">Urban (City)</div>
         </div>
       </div>
-      <div class="insight-bar" style="margin-top:24px;">Rural mothers averaged more live births (<strong>3.00 vs. 2.20</strong>), while urban mothers showed slightly higher mean miscarriages (<strong>1.65 vs. 1.57</strong>).</div>
+      <div class="diff-readout" id="diff-residency">
+        <span>Click any bar above to reveal mean values and compare Rural vs. Urban difference.</span>
+        <span class="diff-badge">Interactive</span>
+      </div>
     </div>
   </section>
 
-  <!-- SLIDE 21: RESULTS — PHYSICAL ACTIVITY -->
+  <!-- SLIDE 23: RESULTS — PHYSICAL ACTIVITY (INTERACTIVE) -->
   <section class="slide" data-section="Results" data-title="Physical Activity"
-    data-note="المشاركات ذوات النشاط البدني الضعيف سجلن أعلى متوسط إجهاض (1.80) وأقل متوسط ولادات حية (2.24).">
+    data-note="اضغط على أعمدة النشاط القوي والضعيف لإظهار الفرق المباشر: النشاط القوي أعلى بـ +0.90 ولادة حية، والنشاط الضعيف أعلى بـ +0.26 في متوسط الإجهاض مقارنة بالنشاط الطبيعي.">
     <div class="content-box">
-      <div class="eyebrow">Results — 4 of 4</div>
-      <h2>Impact of Physical Activity</h2>
-      <div class="chart-legend">
+      <div class="eyebrow">Results — 4 of 4 • Interactive Chart</div>
+      <div class="chart-toolbar">
+        <h2 style="margin-bottom:0;border:none;padding-bottom:0;">Impact of Physical Activity</h2>
+        <button class="toggle-vals-btn" onclick="toggleChartValues('chart-activity', this)">Show All Numbers</button>
+      </div>
+      <div class="chart-legend" style="margin-top:6px;">
         <div class="legend-item"><span class="legend-swatch" style="background:var(--secondary);"></span>Mean Live Births</div>
         <div class="legend-item"><span class="legend-swatch" style="background:var(--rose);"></span>Mean Miscarriages</div>
       </div>
-      <div class="chart-area">
+      <div class="chart-area" id="chart-activity">
         <div class="chart-col" style="max-width:190px;">
           <div class="bar-group">
-            <div class="bar grouped teal" style="--bar-h:98%;"><span class="bar-val">3.14</span></div>
-            <div class="bar grouped rose" style="--bar-h:51%;"><span class="bar-val">1.64</span></div>
+            <button type="button" class="bar grouped teal" style="--bar-h:98%;" data-chart="activity" data-group="Strong" data-metric="Live Births" data-val="3.14" data-base="2.24" data-base-label="Weak" onclick="revealBar(this)"><span class="bar-val">3.14</span></button>
+            <button type="button" class="bar grouped rose" style="--bar-h:51%;" data-chart="activity" data-group="Strong" data-metric="Miscarriages" data-val="1.64" data-base="1.54" data-base-label="Normal" onclick="revealBar(this)"><span class="bar-val">1.64</span></button>
           </div>
           <div class="bar-label">Strong Activity</div>
         </div>
         <div class="chart-col" style="max-width:190px;">
           <div class="bar-group">
-            <div class="bar grouped teal" style="--bar-h:77%;"><span class="bar-val">2.46</span></div>
-            <div class="bar grouped rose" style="--bar-h:48%;"><span class="bar-val">1.54</span></div>
+            <button type="button" class="bar grouped teal" style="--bar-h:77%;" data-chart="activity" data-group="Normal" data-metric="Live Births" data-val="2.46" data-base="2.24" data-base-label="Weak" onclick="revealBar(this)"><span class="bar-val">2.46</span></button>
+            <button type="button" class="bar grouped rose" style="--bar-h:48%;" data-chart="activity" data-group="Normal" data-metric="Miscarriages" data-val="1.54" data-base="1.54" data-base-label="Normal (Lowest)" onclick="revealBar(this)"><span class="bar-val">1.54</span></button>
           </div>
           <div class="bar-label">Normal Activity</div>
         </div>
         <div class="chart-col" style="max-width:190px;">
           <div class="bar-group">
-            <div class="bar grouped teal" style="--bar-h:70%;"><span class="bar-val">2.24</span></div>
-            <div class="bar grouped rose" style="--bar-h:56%;"><span class="bar-val">1.80</span></div>
+            <button type="button" class="bar grouped teal" style="--bar-h:70%;" data-chart="activity" data-group="Weak" data-metric="Live Births" data-val="2.24" data-base="3.14" data-base-label="Strong" onclick="revealBar(this)"><span class="bar-val">2.24</span></button>
+            <button type="button" class="bar grouped rose" style="--bar-h:56%;" data-chart="activity" data-group="Weak" data-metric="Miscarriages" data-val="1.80" data-base="1.54" data-base-label="Normal" onclick="revealBar(this)"><span class="bar-val">1.80</span></button>
           </div>
           <div class="bar-label">Weak Activity</div>
         </div>
       </div>
-      <div class="insight-bar" style="margin-top:24px;"><strong>Weak physical activity</strong> coincided with the highest mean miscarriage rate (<strong>1.80</strong>) and lowest live births (<strong>2.24</strong>).</div>
+      <div class="diff-readout" id="diff-activity">
+        <span>Click any bar above to reveal exact averages and compare across activity levels.</span>
+        <span class="diff-badge">Interactive</span>
+      </div>
     </div>
   </section>
 
-  <!-- SLIDE 22: DISCUSSION & RECOMMENDATIONS -->
+  <!-- SLIDE 24: DISCUSSION & RECOMMENDATIONS -->
   <section class="slide" data-section="Conclusion" data-title="Discussion & Action"
     data-note="اربط النتائج بالتوصيات بوضوح: 56.3% إجهاض متكرر + ذروة عمر 22–27 سنة = ضرورة حتمية للفحص الإلزامي قبل الزواج وتوسيع تغطية لقاح MMR.">
     <div class="content-box">
@@ -1529,6 +1728,33 @@ ul.clean-list.emerald li::before { background: var(--emerald); }
             <li><strong>Mandatory Pre-Marital Screening:</strong> Compulsory Rubella IgG/IgM testing across health centers.</li>
             <li><strong>Expanded MMR Immunization:</strong> Vaccinate susceptible women of childbearing age before pregnancy.</li>
             <li><strong>Confirm Equivocal Cases:</strong> Pair rapid cassettes with IgG Avidity / RT-PCR in clinical protocols.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW SLIDE: STUDY LIMITATIONS & FUTURE DIRECTIONS -->
+  <section class="slide" data-section="Conclusion" data-title="Limitations & Future"
+    data-note="ذكر محددات البحث يرفع تقييمكم جداً أمام لجنة المناقشة لأنه يدل على أمانة ووعي علمي (حجم العينة 75، اعتماد الكاسيت السريع بدون RT-PCR، وتعدد أسباب الإجهاض).">
+    <div class="content-box">
+      <div class="eyebrow">Academic Rigor</div>
+      <h2>Study Limitations &amp; Future Directions</h2>
+      <div class="grid-2 align-stretch">
+        <div class="panel panel-amber" style="justify-content:flex-start;">
+          <h3 style="color:var(--amber);margin-bottom:10px;">Study Limitations</h3>
+          <ul class="clean-list" style="gap:9px;">
+            <li><strong>Sample Size (n = 75):</strong> Modest single-governorate cohort limits nationwide generalization.</li>
+            <li><strong>Screening Assay:</strong> Rapid lateral flow cassettes were not confirmed by quantitative ELISA, IgG avidity, or RT-PCR.</li>
+            <li><strong>Confounders:</strong> Recurrent miscarriage is multifactorial (hormonal, genetic, other TORCH agents).</li>
+          </ul>
+        </div>
+        <div class="panel panel-primary" style="justify-content:flex-start;">
+          <h3 style="color:var(--primary);margin-bottom:10px;">Future Research Directions</h3>
+          <ul class="clean-list" style="gap:9px;">
+            <li><strong>Multi-Center Cohort:</strong> Expand across multiple Iraqi governorates with matched healthy controls.</li>
+            <li><strong>Molecular Confirmation:</strong> Pair serology with IgG avidity and RT-PCR to confirm active infection timing.</li>
+            <li><strong>Vitamin A Biomarkers:</strong> Measure serum retinol directly to test the hepatic retinoid-release hypothesis.</li>
           </ul>
         </div>
       </div>
@@ -1956,6 +2182,106 @@ document.getElementById('deck').addEventListener('touchend', e => {
   const dx = e.changedTouches[0].screenX - sx, dy = e.changedTouches[0].screenY - sy;
   if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) dx < 0 ? nextSlide() : prevSlide();
 }, { passive: true });
+
+// Interactive Bar Charts: Tap/Click to Reveal + Difference Readout
+function revealBar(btn) {
+  const chartType = btn.dataset.chart;
+  const chartArea = btn.closest('.chart-area');
+  const alreadyRevealed = btn.classList.contains('revealed');
+
+  // Toggle pin state; keep multi-bar comparisons easy to inspect
+  btn.classList.toggle('revealed', !alreadyRevealed);
+
+  if (chartType === 'age') {
+    const cases = parseInt(btn.dataset.cases, 10);
+    const pct = parseFloat(btn.dataset.pct);
+    const lbl = btn.dataset.label;
+    const diffCases = cases - 28;
+    const diffPct = (pct - 75.4).toFixed(1);
+    const el = document.getElementById('diff-age');
+    el.className = 'diff-readout ' + (cases === 28 ? 'rose-diff' : 'active-diff');
+    if (cases === 28) {
+      el.innerHTML = `<span><strong>${lbl}:</strong> ${cases} cases (${pct}%) — Highest miscarriage incidence in the study.</span><span class="diff-badge">Peak Group</span>`;
+    } else {
+      el.innerHTML = `<span><strong>${lbl}:</strong> ${cases} cases (${pct}%) — <strong>${diffCases} cases</strong> (${diffPct} pp) vs. peak group (22–27).</span><span class="diff-badge">${diffCases} cases</span>`;
+    }
+  } else if (chartType === 'residency') {
+    const val = parseFloat(btn.dataset.val);
+    const other = parseFloat(btn.dataset.other);
+    const diff = (val - other);
+    const sign = diff > 0 ? '+' : '';
+    const rel = ((diff / other) * 100).toFixed(1);
+    const el = document.getElementById('diff-residency');
+    const isRose = btn.dataset.metric === 'Miscarriages';
+    el.className = 'diff-readout ' + (isRose ? 'rose-diff' : 'active-diff');
+    el.innerHTML = `<span><strong>${btn.dataset.group} ${btn.dataset.metric}:</strong> ${val.toFixed(2)} vs. ${btn.dataset.otherLabel} ${other.toFixed(2)} (<strong>${sign}${diff.toFixed(2)}</strong>, ${sign}${rel}%).</span><span class="diff-badge">${sign}${diff.toFixed(2)} diff</span>`;
+  } else if (chartType === 'activity') {
+    const val = parseFloat(btn.dataset.val);
+    const base = parseFloat(btn.dataset.base);
+    const diff = val - base;
+    const sign = diff > 0 ? '+' : '';
+    const el = document.getElementById('diff-activity');
+    const isRose = btn.dataset.metric === 'Miscarriages';
+    el.className = 'diff-readout ' + (isRose ? 'rose-diff' : 'active-diff');
+    if (Math.abs(diff) < 0.001) {
+      el.innerHTML = `<span><strong>${btn.dataset.group} Activity — ${btn.dataset.metric}:</strong> ${val.toFixed(2)} (lowest mean miscarriage average).</span><span class="diff-badge">Baseline</span>`;
+    } else {
+      el.innerHTML = `<span><strong>${btn.dataset.group} Activity — ${btn.dataset.metric}:</strong> ${val.toFixed(2)} vs. ${btn.dataset.baseLabel} ${base.toFixed(2)} (<strong>${sign}${diff.toFixed(2)}</strong>).</span><span class="diff-badge">${sign}${diff.toFixed(2)} diff</span>`;
+    }
+  }
+  void chartArea;
+}
+
+function toggleChartValues(areaId, btn) {
+  const area = document.getElementById(areaId);
+  const active = area.classList.toggle('show-all');
+  btn.classList.toggle('active', active);
+  btn.textContent = active ? 'Hide All Numbers' : 'Show All Numbers';
+}
+
+// Interactive Differential Diagnosis Highlighter
+const ddxNotes = {
+  rubella: '<strong>Rubella Hallmark:</strong> Mild fever + <strong>swollen lymph nodes behind the ears</strong> distinguishes it clinically from Measles (no Koplik spots).',
+  measles: '<strong>Measles Clue:</strong> High fever with <strong>Koplik spots</strong> inside the mouth and the classic 3 C\'s (cough, coryza, conjunctivitis).',
+  parvo: '<strong>Parvovirus B19 Clue:</strong> Bright red <strong>“slapped cheek” rash</strong>; can cause fetal anemia / hydrops fetalis.',
+  roseola: '<strong>Roseola Clue:</strong> High fever for 3–5 days that <strong>suddenly drops</strong> just as the pink rash appears.'
+};
+function highlightDdx(key, btn) {
+  document.querySelectorAll('.ddx-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.ddx-table tbody tr').forEach(r => r.classList.toggle('highlight-row', r.dataset.ddx === key));
+  document.getElementById('ddx-note').innerHTML = ddxNotes[key];
+}
+
+// Interactive Maternal Exposure Management Algorithm
+const algoData = {
+  immune: [
+    { cls: 'emerald', tag: 'Step 1 • Result', title: 'Confirm Immunity', text: 'Positive IgG with negative IgM confirms past infection or prior MMR vaccination.' },
+    { cls: 'emerald', tag: 'Step 2 • Counseling', title: 'Reassure Patient', text: 'Risk of vertical transmission and CRS to the fetus is extremely low.' },
+    { cls: 'emerald', tag: 'Step 3 • Follow-Up', title: 'Routine Care', text: 'Continue standard antenatal checkups; no extra Rubella intervention needed.' }
+  ],
+  nonimmune: [
+    { cls: 'amber', tag: 'Step 1 • Exposure', title: 'Baseline Serology', text: 'Patient is susceptible (IgG− / IgM−); document exact gestational week and contact date.' },
+    { cls: 'amber', tag: 'Step 2 • Repeat Test', title: 'Re-Test in 2–4 Weeks', text: 'Repeat Rubella IgG/IgM to detect delayed seroconversion during the 12–23 day incubation window.' },
+    { cls: 'amber', tag: 'Step 3 • Prevention', title: 'Postpartum MMR', text: 'Avoid MMR during pregnancy; vaccinate promptly after delivery to protect future pregnancies.' }
+  ],
+  acute: [
+    { cls: 'rose', tag: 'Step 1 • Urgent Flag', title: 'Confirm Infection', text: 'Do NOT rely on a single IgM result alone; immediately order paired IgG Avidity & RT-PCR.' },
+    { cls: 'rose', tag: 'Step 2 • Risk Assessment', title: 'Evaluate Gestation', text: 'First 10–12 weeks carries up to 90% CRS risk; assess organogenesis window carefully.' },
+    { cls: 'rose', tag: 'Step 3 • Specialist Care', title: 'Fetal Medicine Referral', text: 'Urgent OB/GYN & fetal medicine counseling plus targeted ultrasound and neonatal follow-up.' }
+  ]
+};
+function setAlgo(key, btn) {
+  document.querySelectorAll('.algo-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('algo-flow').innerHTML = algoData[key].map(s => `
+    <div class="algo-step ${s.cls}">
+      <span class="step-tag">${s.tag}</span>
+      <h3>${s.title}</h3>
+      <p style="font-size:0.9rem;">${s.text}</p>
+    </div>
+  `).join('');
+}
 
 // Hash Sync
 function syncSlideFromHash() {
